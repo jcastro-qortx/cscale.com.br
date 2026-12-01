@@ -11,6 +11,9 @@
 #catalogo-grid.is-flipping .cat-card{
   overflow:hidden !important;
 }
+#catalogo-grid .cat-card:not(.is-selected){
+  z-index:1;
+}
 .cat-card{
   background:#fff;
   border:1px solid #E6E2D8;
@@ -33,7 +36,7 @@
 }
 #catalogo-grid[data-catalog-enhanced="true"] .cat-card.is-selected{
   grid-column:1 / -1;
-  z-index:4;
+  z-index:10;
   border:2px solid #FF9900 !important;
   box-shadow:0 32px 68px -24px rgba(10,19,34,0.24), 0 0 0 4px rgba(255,153,0,0.14) !important;
   background:linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 100%);
@@ -162,7 +165,7 @@
   </div>
 </section>
 
-<section style="background:#F4F2EA; padding:clamp(48px,6vw,84px) 0;">
+<section style="position:relative; z-index:2; background:#F4F2EA; padding:clamp(48px,6vw,84px) 0;">
   <div class="rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px;">
     
     <div id="catalogo-grid" data-catalog-enhanced="false">
@@ -581,11 +584,15 @@ document.addEventListener('DOMContentLoaded', function() {
           gsap.set(detailBlocks, { clearProps: 'transform,opacity' });
         }
       });
-      gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,zIndex' });
+      gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,margin,zIndex' });
+      grid.style.minHeight = '';
+      var beforeGridHeight = grid.offsetHeight;
       grid.classList.add('is-flipping');
 
       var state = Flip.getState(cards);
       applyState(nextFilter, nextSelectedId);
+      var afterGridHeight = grid.offsetHeight;
+      grid.style.minHeight = Math.max(beforeGridHeight, afterGridHeight) + 'px';
 
       var newlySelected = findCardById(selectedId);
       if (newlySelected && selectedId !== prevSelectedId) {
@@ -612,7 +619,8 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         onComplete: function() {
           grid.classList.remove('is-flipping');
-          gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,zIndex' });
+          gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,margin,zIndex' });
+          grid.style.minHeight = '';
           activeFlip = null;
           if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
         }

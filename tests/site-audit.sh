@@ -171,6 +171,7 @@ assert_contains "$catalogo" 'data-offer-id="SEC-ASSESS"' "catálogo sem data-off
 assert_contains "$catalogo" 'cat-card-full-details' "catálogo sem painel completo de detalhes da oferta"
 assert_contains "$catalogo" 'data-close-offer' "catálogo sem controle de fechamento do destaque"
 assert_contains "$catalogo" 'Escopo Fechado \(One-time\)' "catálogo sem campo formato no detalhe da oferta"
+assert_contains "$catalogo" 'beforeGridHeight' "catálogo sem trava de altura do grid durante Flip"
 
 # Páginas internas com site-motion.js e /privacidade/ sem GSAP
 for route in msp ia-generativa migracao-vmware-aws pagamento-boleto the-next-shift cases blog; do
