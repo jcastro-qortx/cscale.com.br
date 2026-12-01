@@ -167,6 +167,10 @@ assert_contains "$home" '/js/cinematic\.js' "home sem cinematic.js"
 # Catálogo carrega Flip.min.js + site-motion.js
 assert_contains "$catalogo" '/js/vendor/Flip\.min\.js' "catálogo sem Flip.min.js"
 assert_contains "$catalogo" '/js/site-motion\.js' "catálogo sem site-motion.js"
+assert_contains "$catalogo" 'data-offer-id="SEC-ASSESS"' "catálogo sem data-offer-id nas ofertas"
+assert_contains "$catalogo" 'cat-card-full-details' "catálogo sem painel completo de detalhes da oferta"
+assert_contains "$catalogo" 'data-close-offer' "catálogo sem controle de fechamento do destaque"
+assert_contains "$catalogo" 'Escopo Fechado \(One-time\)' "catálogo sem campo formato no detalhe da oferta"
 
 # Páginas internas com site-motion.js e /privacidade/ sem GSAP
 for route in msp ia-generativa migracao-vmware-aws pagamento-boleto the-next-shift cases blog; do

@@ -1,5 +1,134 @@
 {{ define "main" }}
 {{ partial "rd-header.html" . }}
+
+<style>
+#catalogo-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap:24px;
+  position:relative;
+}
+#catalogo-grid.is-flipping .cat-card{
+  overflow:hidden !important;
+}
+.cat-card{
+  background:#fff;
+  border:1px solid #E6E2D8;
+  border-radius:20px;
+  padding:28px 26px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  box-shadow:0 12px 32px -16px rgba(18,27,43,0.08);
+  position:relative;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card:not(.is-selected){
+  cursor:pointer;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card:not(.is-selected) .cat-card-full-details{
+  display:none;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card:not(.is-selected) .cat-selected-only{
+  display:none !important;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card.is-selected{
+  grid-column:1 / -1;
+  z-index:4;
+  border:2px solid #FF9900 !important;
+  box-shadow:0 32px 68px -24px rgba(10,19,34,0.24), 0 0 0 4px rgba(255,153,0,0.14) !important;
+  background:linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 100%);
+  padding:clamp(24px, 3vw, 36px);
+  cursor:default;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card.is-selected .cat-card-compact-only{
+  display:none !important;
+}
+#catalogo-grid[data-catalog-enhanced="true"] .cat-card.is-selected .cat-card-full-details{
+  display:block;
+}
+#catalogo-grid:not([data-catalog-enhanced="true"]) .cat-card-compact-only,
+#catalogo-grid:not([data-catalog-enhanced="true"]) .cat-selected-only{
+  display:none !important;
+}
+#catalogo-grid:not([data-catalog-enhanced="true"]) .cat-card-full-details{
+  display:block;
+}
+.cat-meta-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap:12px;
+  margin-top:20px;
+}
+.cat-spotlight-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap:24px;
+  margin-top:24px;
+  align-items:start;
+}
+.cat-select-btn{
+  width:100%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:#101B2C;
+  color:#F8FAFC;
+  border:1px solid #101B2C;
+  font-family:'Manrope',system-ui,sans-serif;
+  font-weight:700;
+  font-size:13.5px;
+  padding:11px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.cat-select-btn:hover{
+  background:#1E293B;
+  border-color:#FF9900;
+  transform:translateY(-1px);
+}
+.cat-close-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#101B2C;
+  color:#F8FAFC;
+  border:1px solid #334155;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  padding:7px 13px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .18s ease, border-color .18s ease, color .18s ease;
+}
+.cat-close-btn:hover{
+  background:#FF9900;
+  border-color:#FF9900;
+  color:#0A1322;
+}
+.cat-close-link{
+  background:transparent;
+  border:1px solid #D6D1C4;
+  color:#475569;
+  font-family:'Manrope',system-ui,sans-serif;
+  font-weight:600;
+  font-size:13px;
+  padding:11px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:border-color .18s ease, color .18s ease, background .18s ease;
+}
+.cat-close-link:hover{
+  border-color:#101B2C;
+  color:#101B2C;
+  background:#F4F2EA;
+}
+</style>
+
 <section style="background:#0A1322; color:#F4F7FC; position:relative; overflow:hidden; border-bottom:1px solid rgba(255,255,255,0.08);">
   <div style="position:absolute; top:-160px; right:-120px; width:520px; height:520px; background:radial-gradient(circle, rgba(255,153,0,0.18), transparent 64%); pointer-events:none;"></div>
   <div style="position:absolute; bottom:-180px; left:-120px; width:480px; height:480px; background:radial-gradient(circle, rgba(138,79,190,0.16), transparent 64%); pointer-events:none;"></div>
@@ -14,7 +143,7 @@
       Catálogo de Ofertas CoreScale
     </h1>
     <p style="margin:18px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.6; color:rgba(233,237,245,0.68); max-width:720px;">
-      Projetos de escopo fechado, cronograma previsível e indicadores auditáveis. Sem consultoria abstrata: da situação de partida à remediação na conta AWS do cliente com arquitetura de referência oficial.
+      Projetos de escopo fechado, cronograma previsível e indicadores auditáveis. Selecione qualquer oferta para destacá-la com o escopo completo, fases, métricas e arquitetura AWS.
     </p>
 
     <!-- Barra de Filtros -->
@@ -36,111 +165,252 @@
 <section style="background:#F4F2EA; padding:clamp(48px,6vw,84px) 0;">
   <div class="rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px;">
     
-    <div id="catalogo-grid" style="position:relative; display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:24px;">
-      {{ range hugo.Data.catalogo.ofertas }}
+    <div id="catalogo-grid" data-catalog-enhanced="false">
+      {{ range $idx, $oferta := hugo.Data.catalogo.ofertas }}
       <article class="cat-card cs-card-catalog" 
                data-category="{{ .categoria_id }}"
-               style="background:#fff; border:1px solid #E6E2D8; border-radius:20px; padding:32px 28px 28px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 12px 32px -16px rgba(18,27,43,0.08);">
+               data-offer-id="{{ .id }}"
+               data-order="{{ $idx }}"
+               data-flip-id="offer-{{ .id }}">
         
         <div>
           <!-- Header do Card -->
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#C77A00; background:rgba(255,153,0,0.1); border:1px solid rgba(255,153,0,0.3); padding:4px 10px; border-radius:6px;">
-              {{ .id }}
-            </span>
-            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#57616F; display:inline-flex; align-items:center; gap:5px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-              {{ .duracao }}
-            </span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="cat-selected-only" style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#0A1322; background:#FF9900; padding:4px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background:#0A1322;" aria-hidden="true"></span>
+                Oferta em destaque
+              </span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#C77A00; background:rgba(255,153,0,0.1); border:1px solid rgba(255,153,0,0.3); padding:4px 10px; border-radius:6px;">
+                {{ .id }}
+              </span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600; color:#6D2077; background:rgba(138,79,190,0.08); border:1px solid rgba(138,79,190,0.22); padding:4px 9px; border-radius:6px;">
+                {{ .categoria_nome }}
+              </span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#57616F; display:inline-flex; align-items:center; gap:5px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                {{ .duracao }}
+              </span>
+              <button type="button" class="cat-close-btn cat-selected-only" data-close-offer aria-label="Fechar destaque de {{ .titulo }}">
+                Fechar destaque &times;
+              </button>
+            </div>
           </div>
 
-          <h2 style="margin:18px 0 0; font-size:20px; line-height:1.25; font-weight:800; color:#101B2C; letter-spacing:-0.02em;">
+          <h2 style="margin:18px 0 0; font-size:clamp(20px, 2vw, 26px); line-height:1.22; font-weight:800; color:#101B2C; letter-spacing:-0.02em;">
             {{ .titulo }}
           </h2>
 
-          <p style="margin:12px 0 0; font-size:14.5px; line-height:1.55; color:#57616F;">
+          <p style="margin:12px 0 0; font-size:15px; line-height:1.58; color:#4A5361; max-width:860px;">
             {{ .resumo }}
           </p>
 
           <div style="margin-top:16px; padding:12px 14px; background:#F8F7F2; border-radius:10px; border-left:3px solid #8A4FBE;">
             <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; font-weight:700; color:#6D2077; letter-spacing:0.06em;">Ambiente de partida</div>
-            <div style="margin-top:4px; font-size:13px; line-height:1.45; color:#3F4753;">{{ .partida }}</div>
+            <div style="margin-top:4px; font-size:13.5px; line-height:1.48; color:#3F4753;">{{ .partida }}</div>
           </div>
 
-          {{ if .diagrama_svg }}
-          <!-- Arquitetura de Referência Preview -->
-          <div style="margin-top:18px; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; background:#0F172A;">
-            <div style="padding:8px 12px; background:#1E293B; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #334155;">
-              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; display:inline-flex; align-items:center; gap:6px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-                Arquitetura AWS
-              </span>
-              <a href="{{ .diagrama_drawio }}" download style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#94A3B8; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Baixar .drawio editável">
-                .drawio ↓
-              </a>
-            </div>
-            <div style="position:relative; cursor:pointer;" onclick="openDiagramModal('{{ .diagrama_svg }}', '{{ .titulo }}', '{{ .diagrama_drawio }}')">
-              <img src="{{ .diagrama_svg }}" alt="Arquitetura de Referência {{ .titulo }}" style="width:100%; height:130px; object-fit:cover; object-position:top; display:block; opacity:0.9; transition:opacity .2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'" loading="lazy">
-              <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(15,23,42,0.95), transparent 60%); display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px;">
-                <span style="font-size:11px; font-weight:600; color:#F8FAFC; background:rgba(30,41,59,0.85); padding:3px 10px; border-radius:6px; border:1px solid #475569; display:inline-flex; align-items:center; gap:6px;">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                  Ver Diagrama Completo
+          <!-- Resumo Compacto (Card não selecionado) -->
+          <div class="cat-card-compact-only">
+            {{ if .diagrama_svg }}
+            <div style="margin-top:18px; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; background:#0F172A;">
+              <div style="padding:8px 12px; background:#1E293B; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #334155;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; display:inline-flex; align-items:center; gap:6px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                  Arquitetura AWS
                 </span>
+                <a href="{{ .diagrama_drawio }}" download onclick="event.stopPropagation()" style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#94A3B8; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Baixar .drawio editável">
+                  .drawio ↓
+                </a>
               </div>
+              <div style="position:relative; cursor:pointer;" onclick="event.stopPropagation(); openDiagramModal('{{ .diagrama_svg }}', '{{ .titulo }}', '{{ .diagrama_drawio }}')">
+                <img src="{{ .diagrama_svg }}" alt="Arquitetura de Referência {{ .titulo }}" style="width:100%; height:130px; object-fit:cover; object-position:top; display:block; opacity:0.9; transition:opacity .2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'" loading="lazy">
+                <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(15,23,42,0.95), transparent 60%); display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px;">
+                  <span style="font-size:11px; font-weight:600; color:#F8FAFC; background:rgba(30,41,59,0.85); padding:3px 10px; border-radius:6px; border:1px solid #475569; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    Ver Diagrama Completo
+                  </span>
+                </div>
+              </div>
+            </div>
+            {{ end }}
+
+            <div style="margin-top:18px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; font-weight:700; color:#101B2C; letter-spacing:0.06em; margin-bottom:8px;">
+                O que entregamos
+              </div>
+              <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.5; color:#4A5361;">
+                {{ range .entregaveis }}
+                <li style="margin-bottom:5px;">{{ . }}</li>
+                {{ end }}
+              </ul>
+            </div>
+
+            <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:6px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#475569; background:#F4F2EA; border:1px solid #E6E2D8; padding:4px 9px; border-radius:6px;">
+                {{ .formato }}
+              </span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#475569; background:#F4F2EA; border:1px solid #E6E2D8; padding:4px 9px; border-radius:6px;">
+                {{ len .fases }} fases · {{ len .indicadores }} indicadores
+              </span>
             </div>
           </div>
-          {{ end }}
 
-          <!-- Entregáveis em destaque -->
-          <div style="margin-top:20px;">
-            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; font-weight:700; color:#101B2C; letter-spacing:0.06em; margin-bottom:8px;">
-              O que entregamos
+          <!-- Painel Completo da Oferta (Spotlight / Sem JS) -->
+          <div id="cat-details-{{ .id }}" class="cat-card-full-details">
+            <!-- Metadados Executivos -->
+            <div class="cat-meta-grid" data-detail-block>
+              <div style="background:#F8F7F2; border:1px solid #EAE5D9; border-radius:12px; padding:12px 14px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#64748B;">Formato da entrega</div>
+                <div style="margin-top:4px; font-size:13.5px; font-weight:700; color:#101B2C;">{{ .formato }}</div>
+              </div>
+              <div style="background:#F8F7F2; border:1px solid #EAE5D9; border-radius:12px; padding:12px 14px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#64748B;">Público-alvo</div>
+                <div style="margin-top:4px; font-size:13.5px; font-weight:700; color:#101B2C;">{{ .publico }}</div>
+              </div>
+              <div style="background:#F8F7F2; border:1px solid #EAE5D9; border-radius:12px; padding:12px 14px;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#64748B;">Prazo estimado</div>
+                <div style="margin-top:4px; font-size:13.5px; font-weight:700; color:#101B2C;">{{ .duracao }}</div>
+              </div>
             </div>
-            <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.5; color:#4A5361;">
-              {{ range .entregaveis }}
-              <li style="margin-bottom:5px;">{{ . }}</li>
-              {{ end }}
-            </ul>
+
+            <!-- Grid 2 Colunas: Entregáveis + Arquitetura | Fases + Indicadores -->
+            <div class="cat-spotlight-grid">
+              <div style="display:flex; flex-direction:column; gap:20px;" data-detail-block>
+                <div style="background:#FFFFFF; border:1px solid #E6E2D8; border-radius:14px; padding:18px 20px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; font-weight:700; color:#101B2C; letter-spacing:0.06em; margin-bottom:12px;">
+                    O que entregamos ({{ len .entregaveis }} itens)
+                  </div>
+                  <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px;">
+                    {{ range .entregaveis }}
+                    <li style="display:flex; align-items:flex-start; gap:10px; font-size:13.5px; line-height:1.5; color:#334155;">
+                      <span style="flex-shrink:0; margin-top:2px; width:18px; height:18px; border-radius:50%; background:rgba(255,153,0,0.14); color:#C77A00; display:inline-flex; align-items:center; justify-content:center;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </span>
+                      <span>{{ . }}</span>
+                    </li>
+                    {{ end }}
+                  </ul>
+                </div>
+
+                {{ if .diagrama_svg }}
+                <div style="border:1px solid #334155; border-radius:14px; overflow:hidden; background:#0F172A;">
+                  <div style="padding:10px 14px; background:#1E293B; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid #334155;">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; display:inline-flex; align-items:center; gap:6px;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                      Arquitetura de Referência AWS
+                    </span>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <button type="button" onclick="event.stopPropagation(); openDiagramModal('{{ .diagrama_svg }}', '{{ .titulo }}', '{{ .diagrama_drawio }}')" style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600; color:#F8FAFC; background:#334155; border:1px solid #475569; padding:4px 10px; border-radius:6px; cursor:pointer;">
+                        Ampliar SVG
+                      </button>
+                      <a href="{{ .diagrama_drawio }}" download onclick="event.stopPropagation()" style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600; color:#0A1322; background:#FF9900; padding:4px 10px; border-radius:6px; text-decoration:none;">
+                        .drawio ↓
+                      </a>
+                    </div>
+                  </div>
+                  <div style="position:relative; cursor:pointer;" onclick="event.stopPropagation(); openDiagramModal('{{ .diagrama_svg }}', '{{ .titulo }}', '{{ .diagrama_drawio }}')">
+                    <img src="{{ .diagrama_svg }}" alt="Arquitetura de Referência {{ .titulo }}" style="width:100%; height:195px; object-fit:cover; object-position:top; display:block; opacity:0.94; transition:opacity .2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.94'" loading="lazy">
+                    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(15,23,42,0.92), transparent 55%); display:flex; align-items:flex-end; justify-content:center; padding-bottom:12px;">
+                      <span style="font-size:12px; font-weight:600; color:#F8FAFC; background:rgba(30,41,59,0.9); padding:5px 12px; border-radius:8px; border:1px solid #475569; display:inline-flex; align-items:center; gap:6px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        Ver Diagrama Completo
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                {{ else }}
+                <div style="background:#0A1322; color:#F8FAFC; border:1px solid #1E293B; border-radius:14px; padding:18px 20px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; color:#FF9900; text-transform:uppercase; letter-spacing:0.06em;">
+                    Governança & Execução AWS
+                  </div>
+                  <p style="margin:8px 0 0; font-size:13.5px; line-height:1.55; color:rgba(233,237,245,0.82);">
+                    Execução conduzida diretamente na conta AWS do cliente com documentação técnica, evidências auditáveis e alinhamento com o AWS Well-Architected Framework.
+                  </p>
+                </div>
+                {{ end }}
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:20px;" data-detail-block>
+                <div style="background:#FFFFFF; border:1px solid #E6E2D8; border-radius:14px; padding:18px 20px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; font-weight:700; color:#101B2C; letter-spacing:0.06em; margin-bottom:12px;">
+                    Cronograma por fases
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    {{ range $fIdx, $fase := .fases }}
+                    <div style="display:flex; align-items:flex-start; gap:12px; padding:10px 12px; background:#F8F7F2; border-radius:10px; border:1px solid #ECE7DA;">
+                      <span style="flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#0A1322; background:#FF9900; width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center;">
+                        {{ printf "%02d" (add $fIdx 1) }}
+                      </span>
+                      <div>
+                        <div style="font-weight:700; color:#101B2C; font-size:13px;">{{ $fase.nome }}</div>
+                        <div style="color:#57616F; font-size:12.5px; line-height:1.48; margin-top:3px;">{{ $fase.descricao }}</div>
+                      </div>
+                    </div>
+                    {{ end }}
+                  </div>
+                </div>
+
+                <div style="background:#FFFFFF; border:1px solid #E6E2D8; border-radius:14px; padding:18px 20px;">
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; font-weight:700; color:#101B2C; letter-spacing:0.06em; margin-bottom:12px;">
+                    Indicadores & Impacto Medido
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:10px;">
+                    {{ range .indicadores }}
+                    <div style="background:#F8F7F2; padding:12px 14px; border-radius:10px; border:1px solid #E8E5DC;">
+                      <div style="font-weight:700; font-size:13px; color:#101B2C;">{{ .metrica }}</div>
+                      <div style="font-size:12px; color:#64748B; margin-top:3px;"><strong>Como medimos:</strong> {{ .como_medimos }}</div>
+                      <div style="font-size:12.5px; color:#15803D; font-weight:700; margin-top:5px;">Impacto: {{ .impacto }}</div>
+                    </div>
+                    {{ end }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTAs do Spotlight -->
+            <div data-detail-block style="margin-top:24px; padding-top:20px; border-top:1px solid #E6E2D8; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:12px;">
+                <a class="cs-btn-amber-flat" href="https://wa.me/5511916464113?text={{ .whatsapp_texto | urlquery }}" 
+                   target="_blank" 
+                   rel="noopener" 
+                   style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#FF9900; color:#0A1322; font-weight:700; font-size:14px; padding:12px 20px; border-radius:10px; text-decoration:none;">
+                  Agendar alinhamento técnico — {{ .id }}
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a class="cs-link-dark-ul" href="/#contato" 
+                   style="font-size:13px; font-weight:600; color:#475569; padding:8px 4px;">
+                  Ou solicite contato por formulário
+                </a>
+              </div>
+              <button type="button" class="cat-close-link cat-selected-only" data-close-offer>
+                ← Voltar para todas as ofertas
+              </button>
+            </div>
           </div>
-
-          <!-- Indicadores Medidos (Colapsável) -->
-          <details style="margin-top:18px; border:1px solid #EBE7DC; border-radius:10px; padding:10px 14px; background:#FAFAF7; font-size:13px;">
-            <summary style="font-weight:700; color:#101B2C; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.04em;">
-              Ver indicadores medidos & fases →
-            </summary>
-            
-            <div style="margin-top:12px; padding-top:10px; border-top:1px solid #EBE7DC;">
-              <div style="font-weight:700; font-size:12px; color:#101B2C; margin-bottom:6px;">Cronograma por fases:</div>
-              {{ range .fases }}
-              <div style="margin-bottom:8px;">
-                <span style="font-weight:600; color:#C77A00; font-size:12px;">{{ .nome }}:</span>
-                <span style="color:#57616F; font-size:12px;">{{ .descricao }}</span>
-              </div>
-              {{ end }}
-
-              <div style="font-weight:700; font-size:12px; color:#101B2C; margin:12px 0 6px;">Impacto medido:</div>
-              {{ range .indicadores }}
-              <div style="margin-bottom:8px; background:#fff; padding:8px 10px; border-radius:6px; border:1px solid #E8E5DC;">
-                <div style="font-weight:700; font-size:11.5px; color:#101B2C;">{{ .metrica }}</div>
-                <div style="font-size:11px; color:#6B7280;">Como: {{ .como_medimos }}</div>
-                <div style="font-size:11.5px; color:#16a34a; font-weight:600; margin-top:2px;">Impacto: {{ .impacto }}</div>
-              </div>
-              {{ end }}
-            </div>
-          </details>
         </div>
 
-        <!-- Botões de Ação -->
-        <div style="margin-top:26px; padding-top:20px; border-top:1px solid #EEEAE0; display:flex; flex-direction:column; gap:10px;">
+        <!-- Botões de Ação (Card compacto) -->
+        <div class="cat-card-compact-only" style="margin-top:24px; padding-top:18px; border-top:1px solid #EEEAE0; display:flex; flex-direction:column; gap:10px;">
+          <button type="button"
+                  class="cat-select-btn"
+                  data-select-offer="{{ .id }}"
+                  aria-expanded="false"
+                  aria-controls="cat-details-{{ .id }}">
+            Explorar todos os detalhes
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
           <a class="cs-btn-amber-flat" href="https://wa.me/5511916464113?text={{ .whatsapp_texto | urlquery }}" 
              target="_blank" 
              rel="noopener" 
-             style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FF9900; color:#0A1322; font-weight:700; font-size:13.5px; padding:12px 18px; border-radius:10px; text-decoration:none;">
+             style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FF9900; color:#0A1322; font-weight:700; font-size:13.5px; padding:11px 18px; border-radius:10px; text-decoration:none;">
             Agendar alinhamento técnico
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
           <a class="cs-link-dark-ul" href="/#contato" 
-             style="text-align:center; font-size:12px; font-weight:600; color:#6B7280; padding:4px;">
+             style="text-align:center; font-size:12px; font-weight:600; color:#6B7280; padding:2px;">
             Ou solicite contato por formulário
           </a>
         </div>
@@ -184,81 +454,264 @@
   </div>
 </div>
 
-<!-- Script de Filtragem (GSAP Flip) e Modal -->
+<!-- Script de Filtragem, Spotlight (GSAP Flip) e Modal -->
 <script>
+(function() {
+  var earlyGrid = document.getElementById('catalogo-grid');
+  if (earlyGrid) {
+    earlyGrid.setAttribute('data-catalog-enhanced', 'true');
+  }
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
   var filterButtons = document.querySelectorAll('.cat-filter-btn');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.cat-card'));
   var grid = document.getElementById('catalogo-grid');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.cat-card'));
   var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var activeFlip = null;
+  var currentFilter = 'todas';
+  var selectedId = null;
+
+  if (grid) {
+    grid.setAttribute('data-catalog-enhanced', 'true');
+  }
+
+  function findCardById(offerId) {
+    if (!offerId) { return null; }
+    var target = String(offerId).toUpperCase();
+    for (var i = 0; i < cards.length; i++) {
+      if ((cards[i].getAttribute('data-offer-id') || '').toUpperCase() === target) {
+        return cards[i];
+      }
+    }
+    return null;
+  }
+
+  function restoreNaturalOrder() {
+    var ordered = cards.slice().sort(function(a, b) {
+      return parseInt(a.getAttribute('data-order') || '0', 10) - parseInt(b.getAttribute('data-order') || '0', 10);
+    });
+    ordered.forEach(function(c) { grid.appendChild(c); });
+  }
+
+  function updateHash(offerId) {
+    if (!window.history || !window.history.replaceState) { return; }
+    var base = window.location.pathname + window.location.search;
+    if (offerId) {
+      window.history.replaceState(null, '', base + '#oferta=' + encodeURIComponent(offerId));
+    } else if (window.location.hash && window.location.hash.indexOf('oferta=') !== -1) {
+      window.history.replaceState(null, '', base);
+    }
+  }
+
+  function scrollGridIntoView(immediate) {
+    if (!grid) { return; }
+    var rect = grid.getBoundingClientRect();
+    var targetY = Math.max(0, rect.top + window.scrollY - 96);
+    if (Math.abs(rect.top - 96) <= 44) { return; }
+    if (window.lenis && typeof window.lenis.scrollTo === 'function') {
+      window.lenis.scrollTo(targetY, { immediate: !!(immediate || reducedMQ.matches) });
+    } else {
+      window.scrollTo({ top: targetY, behavior: (immediate || reducedMQ.matches) ? 'auto' : 'smooth' });
+    }
+  }
+
+  function applyState(nextFilter, nextSelectedId) {
+    currentFilter = nextFilter || 'todas';
+    selectedId = nextSelectedId || null;
+
+    var selectedCard = findCardById(selectedId);
+    if (selectedCard && currentFilter !== 'todas' && selectedCard.getAttribute('data-category') !== currentFilter) {
+      selectedId = null;
+      selectedCard = null;
+    }
+
+    restoreNaturalOrder();
+    if (selectedCard && grid) {
+      grid.prepend(selectedCard);
+    }
+
+    if (grid) {
+      grid.classList.toggle('has-selection', !!selectedCard);
+    }
+
+    cards.forEach(function(card) {
+      var id = card.getAttribute('data-offer-id');
+      var category = card.getAttribute('data-category');
+      var match = (currentFilter === 'todas' || category === currentFilter);
+      var isSel = !!(selectedCard && id === selectedCard.getAttribute('data-offer-id'));
+
+      card.style.display = match ? 'flex' : 'none';
+      card.classList.toggle('is-selected', isSel);
+      card.classList.toggle('is-dimmed', !!(selectedCard && !isSel && match));
+
+      var btn = card.querySelector('.cat-select-btn');
+      if (btn) {
+        btn.setAttribute('aria-expanded', isSel ? 'true' : 'false');
+      }
+    });
+
+    filterButtons.forEach(function(b) {
+      var isTarget = (b.getAttribute('data-filter') === currentFilter);
+      b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      b.style.background = isTarget ? '#FF9900' : 'rgba(255,255,255,0.04)';
+      b.style.borderColor = isTarget ? '#FF9900' : 'rgba(255,255,255,0.14)';
+      b.style.color = isTarget ? '#0A1322' : '#E9EDF5';
+    });
+  }
+
+  function runTransition(nextFilter, nextSelectedId, opts) {
+    opts = opts || {};
+    var prevSelectedId = selectedId;
+    var gsap = window.gsap;
+    var Flip = window.Flip;
+    var canAnimate = !!(gsap && Flip && grid && !reducedMQ.matches && !opts.instant);
+
+    if (canAnimate) {
+      gsap.registerPlugin(Flip);
+      if (activeFlip) {
+        activeFlip.kill();
+        activeFlip = null;
+      }
+      gsap.killTweensOf(cards);
+      cards.forEach(function(c) {
+        var detailBlocks = c.querySelectorAll('[data-detail-block]');
+        if (detailBlocks.length) {
+          gsap.killTweensOf(detailBlocks);
+          gsap.set(detailBlocks, { clearProps: 'transform,opacity' });
+        }
+      });
+      gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,zIndex' });
+      grid.classList.add('is-flipping');
+
+      var state = Flip.getState(cards);
+      applyState(nextFilter, nextSelectedId);
+
+      var newlySelected = findCardById(selectedId);
+      if (newlySelected && selectedId !== prevSelectedId) {
+        var blocks = newlySelected.querySelectorAll('[data-detail-block]');
+        if (blocks.length) {
+          gsap.fromTo(blocks,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.34, stagger: 0.045, delay: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      }
+
+      activeFlip = Flip.from(state, {
+        duration: 0.5,
+        ease: 'power3.out',
+        stagger: 0.025,
+        absolute: true,
+        nested: true,
+        onEnter: function(els) {
+          return gsap.fromTo(els, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' });
+        },
+        onLeave: function(els) {
+          return gsap.to(els, { opacity: 0, scale: 0.95, duration: 0.22, ease: 'power1.in' });
+        },
+        onComplete: function() {
+          grid.classList.remove('is-flipping');
+          gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height,zIndex' });
+          activeFlip = null;
+          if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
+        }
+      });
+    } else {
+      applyState(nextFilter, nextSelectedId);
+      if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
+    }
+
+    if (opts.updateHash !== false) {
+      updateHash(selectedId);
+    }
+    if (selectedId && opts.scroll !== false) {
+      scrollGridIntoView(opts.instant);
+    }
+    if (opts.focusClose && selectedId) {
+      var activeCard = findCardById(selectedId);
+      var closeBtn = activeCard ? activeCard.querySelector('.cat-close-btn') : null;
+      if (closeBtn) { closeBtn.focus({ preventScroll: true }); }
+    } else if (opts.restoreFocus && prevSelectedId && !selectedId) {
+      var prevCard = findCardById(prevSelectedId);
+      var selectBtn = prevCard ? prevCard.querySelector('.cat-select-btn') : null;
+      if (selectBtn) { selectBtn.focus({ preventScroll: true }); }
+    }
+  }
 
   filterButtons.forEach(function(btn) {
     btn.addEventListener('click', function() {
       var filter = this.getAttribute('data-filter');
-
-      // Atualiza botões
-      filterButtons.forEach(function(b) {
-        var isTarget = (b === btn);
-        b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
-        b.style.background = isTarget ? '#FF9900' : 'rgba(255,255,255,0.04)';
-        b.style.borderColor = isTarget ? '#FF9900' : 'rgba(255,255,255,0.14)';
-        b.style.color = isTarget ? '#0A1322' : '#E9EDF5';
-      });
-
-      var gsap = window.gsap;
-      var Flip = window.Flip;
-      var canAnimate = !!(gsap && Flip && grid && !reducedMQ.matches);
-
-      if (canAnimate) {
-        gsap.registerPlugin(Flip);
-        if (activeFlip) {
-          activeFlip.kill();
-          activeFlip = null;
-        }
-        gsap.killTweensOf(cards);
-        gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height' });
-        grid.classList.add('is-flipping');
-
-        var state = Flip.getState(cards);
-        cards.forEach(function(card) {
-          var category = card.getAttribute('data-category');
-          var match = (filter === 'todas' || category === filter);
-          card.style.display = match ? 'flex' : 'none';
-        });
-
-        activeFlip = Flip.from(state, {
-          duration: 0.45,
-          ease: 'power2.out',
-          stagger: 0.03,
-          absolute: true,
-          nested: true,
-          onEnter: function(els) {
-            return gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' });
-          },
-          onLeave: function(els) {
-            return gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.22, ease: 'power1.in' });
-          },
-          onComplete: function() {
-            grid.classList.remove('is-flipping');
-            gsap.set(cards, { clearProps: 'transform,opacity' });
-            activeFlip = null;
-            if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
-          }
-        });
-      } else {
-        cards.forEach(function(card) {
-          var category = card.getAttribute('data-category');
-          card.style.display = (filter === 'todas' || category === filter) ? 'flex' : 'none';
-        });
-      }
+      runTransition(filter, selectedId, { scroll: false });
     });
   });
 
-  // Fecha modal com Escape
+  cards.forEach(function(card) {
+    var offerId = card.getAttribute('data-offer-id');
+
+    card.addEventListener('click', function(e) {
+      if (card.classList.contains('is-selected')) { return; }
+      if (e.target.closest('a, button, summary, details')) { return; }
+      runTransition(currentFilter, offerId, { focusClose: false });
+    });
+
+    var selectBtn = card.querySelector('.cat-select-btn');
+    if (selectBtn) {
+      selectBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        runTransition(currentFilter, offerId, { focusClose: true });
+      });
+    }
+
+    var closeBtns = card.querySelectorAll('[data-close-offer]');
+    closeBtns.forEach(function(closeBtn) {
+      closeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        runTransition(currentFilter, null, { restoreFocus: true, scroll: false });
+      });
+    });
+  });
+
+  function readOfferFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get('oferta');
+    if (q) { return q; }
+    var h = window.location.hash || '';
+    var m = h.match(/^#oferta=([A-Za-z0-9_-]+)$/i);
+    if (m) { return decodeURIComponent(m[1]); }
+    return null;
+  }
+
+  var initialOffer = readOfferFromUrl();
+  if (initialOffer && findCardById(initialOffer)) {
+    runTransition('todas', findCardById(initialOffer).getAttribute('data-offer-id'), {
+      instant: true,
+      scroll: true,
+      updateHash: false
+    });
+  }
+
+  window.addEventListener('hashchange', function() {
+    var nextOffer = readOfferFromUrl();
+    if (nextOffer && findCardById(nextOffer)) {
+      var normalized = findCardById(nextOffer).getAttribute('data-offer-id');
+      if (normalized !== selectedId) {
+        runTransition('todas', normalized, { updateHash: false });
+      }
+    } else if (!nextOffer && selectedId) {
+      runTransition(currentFilter, null, { updateHash: false, scroll: false });
+    }
+  });
+
+  // Fecha modal primeiro; senão fecha oferta em destaque com Escape
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      closeDiagramModal();
+      var modal = document.getElementById('diagram-modal');
+      if (modal && modal.style.display !== 'none') {
+        closeDiagramModal();
+      } else if (selectedId) {
+        runTransition(currentFilter, null, { restoreFocus: true, scroll: false });
+      }
     }
   });
 });

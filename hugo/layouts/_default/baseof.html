@@ -79,7 +79,7 @@ a{text-decoration:none;color:inherit}
 @keyframes rmPulse{0%,100%{opacity:1}50%{opacity:.35}}
 .rm-submenu{display:none}
 .rm-hasmenu:hover .rm-submenu{display:flex}
-.cs-btn-amber,.cs-btn-amber-flat,.cs-btn-ghost,.cs-btn-ghost-soft,.cs-btn-purple,.cs-btn-outline-amber,.cs-btn-outline-light,.cs-link-white,.cs-link-amber,.cs-link-purple,.cs-link-dark-ul,.cs-nav-item,.cs-sub-item,.cs-bento-primary,.cs-bento-tile,.cs-card-dark,.cs-card-catalog,.cs-card-blog,.cs-card-feat,.cs-card-case,.cs-card-lift-sm,.cs-input-focus{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease}
+.cs-btn-amber,.cs-btn-amber-flat,.cs-btn-ghost,.cs-btn-ghost-soft,.cs-btn-purple,.cs-btn-outline-amber,.cs-btn-outline-light,.cs-link-white,.cs-link-amber,.cs-link-purple,.cs-link-dark-ul,.cs-nav-item,.cs-sub-item,.cs-bento-primary,.cs-bento-tile,.cs-card-dark,.cs-card-catalog,.cs-card-blog,.cs-card-feat,.cs-card-case,.cs-card-lift-sm,.cs-input-focus{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease,opacity .22s ease}
 .cs-btn-amber:hover{background:#FFAA2B !important;transform:translateY(-1px)}
 .cs-btn-amber-flat:hover{background:#FFAA2B !important}
 .cs-btn-ghost:hover{background:rgba(255,255,255,0.07) !important;border-color:rgba(255,255,255,0.4) !important}
@@ -96,7 +96,9 @@ a{text-decoration:none;color:inherit}
 .cs-bento-primary:hover{border-color:#FF9900 !important;transform:translateY(-3px);box-shadow:0 30px 60px -34px rgba(18,27,43,0.28) !important}
 .cs-bento-tile:hover{border-color:#C9C3B4 !important;transform:translateY(-3px);box-shadow:0 24px 50px -34px rgba(18,27,43,0.24) !important}
 .cs-card-dark:hover{transform:translateY(-4px);border-color:rgba(255,153,0,0.5) !important}
-.cs-card-catalog:hover{transform:translateY(-4px);border-color:#FF9900 !important;box-shadow:0 24px 48px -20px rgba(18,27,43,0.18) !important}
+.cs-card-catalog:not(.is-selected):hover{transform:translateY(-4px);border-color:#FF9900 !important;box-shadow:0 24px 48px -20px rgba(18,27,43,0.18) !important}
+.cs-card-catalog.is-dimmed{opacity:0.72;filter:saturate(0.86)}
+.cs-card-catalog.is-dimmed:hover,.cs-card-catalog.is-dimmed:focus-within{opacity:1;filter:saturate(1)}
 .is-flipping .cs-card-catalog{transition:none !important}
 .cs-card-blog:hover{transform:translateY(-4px);border-color:#FF9900 !important;box-shadow:0 26px 52px -34px rgba(18,27,43,0.28) !important}
 .cs-card-feat:hover{border-color:#FF9900 !important;box-shadow:0 30px 60px -34px rgba(18,27,43,0.28) !important}
