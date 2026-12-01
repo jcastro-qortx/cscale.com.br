@@ -10,7 +10,7 @@
       <span style="width:1px; height:18px; background:rgba(255,255,255,0.18);" aria-hidden="true"></span>
       <span>Escopo, prazo e entregáveis definidos</span>
     </div>
-    <h1 style="margin:22px 0 0; font-size:clamp(36px,4.8vw,60px); line-height:1.05; letter-spacing:-0.04em; font-weight:800; color:#F4F7FC; text-wrap:balance;">
+    <h1 data-split-hero style="margin:22px 0 0; font-size:clamp(36px,4.8vw,60px); line-height:1.05; letter-spacing:-0.04em; font-weight:800; color:#F4F7FC; text-wrap:balance;">
       Catálogo de Ofertas CoreScale
     </h1>
     <p style="margin:18px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.6; color:rgba(233,237,245,0.68); max-width:720px;">
@@ -36,12 +36,11 @@
 <section style="background:#F4F2EA; padding:clamp(48px,6vw,84px) 0;">
   <div class="rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px;">
     
-    <div id="catalogo-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:24px;">
+    <div id="catalogo-grid" style="position:relative; display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:24px;">
       {{ range hugo.Data.catalogo.ofertas }}
-      <article class="cat-card" 
+      <article class="cat-card cs-card-catalog" 
                data-category="{{ .categoria_id }}"
-               style="background:#fff; border:1px solid #E6E2D8; border-radius:20px; padding:32px 28px 28px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 12px 32px -16px rgba(18,27,43,0.08); transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;"
-               data-hover="transform:translateY(-4px); border-color:#FF9900; box-shadow:0 24px 48px -20px rgba(18,27,43,0.18);">
+               style="background:#fff; border:1px solid #E6E2D8; border-radius:20px; padding:32px 28px 28px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 12px 32px -16px rgba(18,27,43,0.08);">
         
         <div>
           <!-- Header do Card -->
@@ -133,17 +132,15 @@
 
         <!-- Botões de Ação -->
         <div style="margin-top:26px; padding-top:20px; border-top:1px solid #EEEAE0; display:flex; flex-direction:column; gap:10px;">
-          <a href="https://wa.me/5511916464113?text={{ .whatsapp_texto | urlquery }}" 
+          <a class="cs-btn-amber-flat" href="https://wa.me/5511916464113?text={{ .whatsapp_texto | urlquery }}" 
              target="_blank" 
              rel="noopener" 
-             style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FF9900; color:#0A1322; font-weight:700; font-size:13.5px; padding:12px 18px; border-radius:10px; text-decoration:none;"
-             data-hover="background:#FFAA2B;">
+             style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FF9900; color:#0A1322; font-weight:700; font-size:13.5px; padding:12px 18px; border-radius:10px; text-decoration:none;">
             Agendar alinhamento técnico
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
-          <a href="/#contato" 
-             style="text-align:center; font-size:12px; font-weight:600; color:#6B7280; padding:4px;"
-             data-hover="color:#101B2C; text-decoration:underline;">
+          <a class="cs-link-dark-ul" href="/#contato" 
+             style="text-align:center; font-size:12px; font-weight:600; color:#6B7280; padding:4px;">
             Ou solicite contato por formulário
           </a>
         </div>
@@ -157,7 +154,7 @@
 
 <!-- Modal de Diagrama de Arquitetura -->
 <div id="diagram-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(10,19,34,0.88); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px;" onclick="closeDiagramModal(event)">
-  <div style="background:#0F172A; border:1px solid #334155; border-radius:16px; max-width:1100px; width:100%; max-height:92vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
+  <div data-diagram-panel style="background:#0F172A; border:1px solid #334155; border-radius:16px; max-width:1100px; width:100%; max-height:92vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
     <!-- Header do Modal -->
     <div style="padding:16px 20px; background:#1E293B; border-bottom:1px solid #334155; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div>
@@ -187,11 +184,14 @@
   </div>
 </div>
 
-<!-- Script de Filtragem e Modal -->
+<!-- Script de Filtragem (GSAP Flip) e Modal -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   var filterButtons = document.querySelectorAll('.cat-filter-btn');
-  var cards = document.querySelectorAll('.cat-card');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.cat-card'));
+  var grid = document.getElementById('catalogo-grid');
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var activeFlip = null;
 
   filterButtons.forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -206,15 +206,52 @@ document.addEventListener('DOMContentLoaded', function() {
         b.style.color = isTarget ? '#0A1322' : '#E9EDF5';
       });
 
-      // Filtra os cards
-      cards.forEach(function(card) {
-        var category = card.getAttribute('data-category');
-        if (filter === 'todas' || category === filter) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
+      var gsap = window.gsap;
+      var Flip = window.Flip;
+      var canAnimate = !!(gsap && Flip && grid && !reducedMQ.matches);
+
+      if (canAnimate) {
+        gsap.registerPlugin(Flip);
+        if (activeFlip) {
+          activeFlip.kill();
+          activeFlip = null;
         }
-      });
+        gsap.killTweensOf(cards);
+        gsap.set(cards, { clearProps: 'transform,opacity,position,top,left,width,height' });
+        grid.classList.add('is-flipping');
+
+        var state = Flip.getState(cards);
+        cards.forEach(function(card) {
+          var category = card.getAttribute('data-category');
+          var match = (filter === 'todas' || category === filter);
+          card.style.display = match ? 'flex' : 'none';
+        });
+
+        activeFlip = Flip.from(state, {
+          duration: 0.45,
+          ease: 'power2.out',
+          stagger: 0.03,
+          absolute: true,
+          nested: true,
+          onEnter: function(els) {
+            return gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' });
+          },
+          onLeave: function(els) {
+            return gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.22, ease: 'power1.in' });
+          },
+          onComplete: function() {
+            grid.classList.remove('is-flipping');
+            gsap.set(cards, { clearProps: 'transform,opacity' });
+            activeFlip = null;
+            if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
+          }
+        });
+      } else {
+        cards.forEach(function(card) {
+          var category = card.getAttribute('data-category');
+          card.style.display = (filter === 'todas' || category === filter) ? 'flex' : 'none';
+        });
+      }
     });
   });
 
@@ -226,26 +263,69 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
+var _modalLastTrigger = null;
+
 function openDiagramModal(svgUrl, title, drawioUrl) {
   var modal = document.getElementById('diagram-modal');
+  var panel = modal ? modal.querySelector('[data-diagram-panel]') : null;
   var img = document.getElementById('modal-img');
   var titleEl = document.getElementById('modal-title');
   var svgLink = document.getElementById('modal-svg-link');
   var drawioLink = document.getElementById('modal-drawio-link');
 
+  _modalLastTrigger = document.activeElement;
   img.src = svgUrl;
   titleEl.textContent = title;
   svgLink.href = svgUrl;
   drawioLink.href = drawioUrl;
 
+  var gsap = window.gsap;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (gsap) {
+    gsap.killTweensOf(panel ? [modal, panel] : modal);
+  }
+
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
+
+  if (gsap && !reduced) {
+    gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+    if (panel) {
+      gsap.fromTo(panel, { opacity: 0, scale: 0.95, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+  }
+  var closeBtn = modal.querySelector('button[aria-label="Fechar modal"]');
+  if (closeBtn) { closeBtn.focus(); }
 }
 
-function closeDiagramModal(event) {
+function closeDiagramModal() {
   var modal = document.getElementById('diagram-modal');
-  modal.style.display = 'none';
-  document.body.style.overflow = '';
+  if (!modal || modal.style.display === 'none') { return; }
+  var panel = modal.querySelector('[data-diagram-panel]');
+  var gsap = window.gsap;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function finishClose() {
+    modal.style.display = 'none';
+    if (gsap) {
+      gsap.set(panel ? [modal, panel] : modal, { clearProps: 'transform,opacity' });
+    }
+    document.body.style.overflow = '';
+    if (_modalLastTrigger && typeof _modalLastTrigger.focus === 'function') {
+      _modalLastTrigger.focus();
+      _modalLastTrigger = null;
+    }
+  }
+
+  if (gsap && !reduced) {
+    gsap.killTweensOf(panel ? [modal, panel] : modal);
+    if (panel) {
+      gsap.to(panel, { opacity: 0, scale: 0.96, y: 12, duration: 0.2, ease: 'power2.in' });
+    }
+    gsap.to(modal, { opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: finishClose });
+  } else {
+    finishClose();
+  }
 }
 </script>
 

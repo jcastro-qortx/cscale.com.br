@@ -146,6 +146,37 @@ else
   echo "site-audit: ffprobe ausente, verificação de áudio do hero ignorada"
 fi
 
+
+# Verificação da stack GSAP 3.15 e scripts de movimento
+for vfile in gsap.min.js ScrollTrigger.min.js SplitText.min.js Flip.min.js DrawSVGPlugin.min.js MotionPathPlugin.min.js TextPlugin.min.js; do
+  assert_file "$public_dir/js/vendor/$vfile"
+  assert_contains "$public_dir/js/vendor/$vfile" '3\.15\.' "vendor $vfile não está na versão 3.15.x"
+done
+assert_file "$public_dir/js/site-motion.js"
+assert_file "$public_dir/js/cinematic.js"
+assert_not_contains "$repo_root/hugo/layouts/_default/baseof.html" "bind\('data-hover'" "baseof.html ainda contém bind('data-hover') sobrescrevendo style inline"
+
+# Home carrega stack completa GSAP 3.15 + Lenis + cinematic.js
+assert_contains "$home" '/js/vendor/gsap\.min\.js' "home sem gsap.min.js"
+assert_contains "$home" '/js/vendor/SplitText\.min\.js' "home sem SplitText.min.js"
+assert_contains "$home" '/js/vendor/DrawSVGPlugin\.min\.js' "home sem DrawSVGPlugin.min.js"
+assert_contains "$home" '/js/vendor/MotionPathPlugin\.min\.js' "home sem MotionPathPlugin.min.js"
+assert_contains "$home" '/js/vendor/TextPlugin\.min\.js' "home sem TextPlugin.min.js"
+assert_contains "$home" '/js/cinematic\.js' "home sem cinematic.js"
+
+# Catálogo carrega Flip.min.js + site-motion.js
+assert_contains "$catalogo" '/js/vendor/Flip\.min\.js' "catálogo sem Flip.min.js"
+assert_contains "$catalogo" '/js/site-motion\.js' "catálogo sem site-motion.js"
+
+# Páginas internas com site-motion.js e /privacidade/ sem GSAP
+for route in msp ia-generativa migracao-vmware-aws pagamento-boleto the-next-shift cases blog; do
+  assert_file "$public_dir/$route/index.html"
+  assert_contains "$public_dir/$route/index.html" '/js/site-motion\.js' "página /$route/ sem site-motion.js"
+done
+assert_contains "$public_dir/ia-generativa/index.html" '/js/vendor/TextPlugin\.min\.js' "/ia-generativa/ sem TextPlugin.min.js"
+assert_contains "$public_dir/migracao-vmware-aws/index.html" '/js/vendor/TextPlugin\.min\.js' "/migracao-vmware-aws/ sem TextPlugin.min.js"
+assert_not_contains "$public_dir/privacidade/index.html" '/js/vendor/gsap\.min\.js' "/privacidade/ não deve carregar GSAP"
+
 echo "site-audit: OK"
 
 # Verificação da Landing Page The Next Shift (pós-evento privada)

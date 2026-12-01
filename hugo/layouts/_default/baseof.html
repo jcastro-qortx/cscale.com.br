@@ -79,6 +79,31 @@ a{text-decoration:none;color:inherit}
 @keyframes rmPulse{0%,100%{opacity:1}50%{opacity:.35}}
 .rm-submenu{display:none}
 .rm-hasmenu:hover .rm-submenu{display:flex}
+.cs-btn-amber,.cs-btn-amber-flat,.cs-btn-ghost,.cs-btn-ghost-soft,.cs-btn-purple,.cs-btn-outline-amber,.cs-btn-outline-light,.cs-link-white,.cs-link-amber,.cs-link-purple,.cs-link-dark-ul,.cs-nav-item,.cs-sub-item,.cs-bento-primary,.cs-bento-tile,.cs-card-dark,.cs-card-catalog,.cs-card-blog,.cs-card-feat,.cs-card-case,.cs-card-lift-sm,.cs-input-focus{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease}
+.cs-btn-amber:hover{background:#FFAA2B !important;transform:translateY(-1px)}
+.cs-btn-amber-flat:hover{background:#FFAA2B !important}
+.cs-btn-ghost:hover{background:rgba(255,255,255,0.07) !important;border-color:rgba(255,255,255,0.4) !important}
+.cs-btn-ghost-soft:hover{border-color:rgba(255,255,255,0.4) !important;background:rgba(255,255,255,0.04) !important}
+.cs-btn-purple:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.cs-btn-outline-amber:hover{border-color:#FF9900 !important;color:#FF9900 !important}
+.cs-btn-outline-light:hover{border-color:#FF9900 !important;color:#101B2C !important}
+.cs-link-white:hover{color:#fff !important}
+.cs-link-amber:hover{color:#FF9900 !important}
+.cs-link-purple:hover{color:#B478E0 !important}
+.cs-link-dark-ul:hover{color:#101B2C !important;text-decoration:underline !important}
+.cs-nav-item:hover{color:#fff !important;background:rgba(255,255,255,0.06) !important}
+.cs-sub-item:hover{color:#fff !important;background:rgba(255,255,255,0.07) !important}
+.cs-bento-primary:hover{border-color:#FF9900 !important;transform:translateY(-3px);box-shadow:0 30px 60px -34px rgba(18,27,43,0.28) !important}
+.cs-bento-tile:hover{border-color:#C9C3B4 !important;transform:translateY(-3px);box-shadow:0 24px 50px -34px rgba(18,27,43,0.24) !important}
+.cs-card-dark:hover{transform:translateY(-4px);border-color:rgba(255,153,0,0.5) !important}
+.cs-card-catalog:hover{transform:translateY(-4px);border-color:#FF9900 !important;box-shadow:0 24px 48px -20px rgba(18,27,43,0.18) !important}
+.is-flipping .cs-card-catalog{transition:none !important}
+.cs-card-blog:hover{transform:translateY(-4px);border-color:#FF9900 !important;box-shadow:0 26px 52px -34px rgba(18,27,43,0.28) !important}
+.cs-card-feat:hover{border-color:#FF9900 !important;box-shadow:0 30px 60px -34px rgba(18,27,43,0.28) !important}
+.cs-card-case:hover{border-color:#FF9900 !important;box-shadow:0 26px 52px -34px rgba(18,27,43,0.24) !important}
+.cs-card-lift-sm:hover{border-color:#FF9900 !important;transform:translateY(-2px)}
+.cs-input-focus:focus{border-color:#6D2077 !important;box-shadow:0 0 0 3px rgba(109,32,119,0.14) !important}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #FF9900;outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important}}
 @media (max-width:1000px){
 .rm-nav{display:none !important}
@@ -125,16 +150,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </a>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  function bind(attr,enter,leave){
-    document.querySelectorAll('['+attr+']').forEach(function(el){
-      var base=el.getAttribute('style')||'';
-      var ov=el.getAttribute(attr);
-      el.addEventListener(enter,function(){el.setAttribute('style',base+';'+ov);});
-      el.addEventListener(leave,function(){el.setAttribute('style',base);});
-    });
-  }
-  bind('data-hover','mouseenter','mouseleave');
-  bind('data-focus','focus','blur');
   // Mobile menu toggle
   var menuBtn=document.getElementById('rm-menu-btn')||document.getElementById('rm-burger');
   var mobileNav=document.getElementById('rm-mobile-nav');
@@ -214,8 +229,26 @@ document.addEventListener('DOMContentLoaded',function(){
 {{ if .IsHome }}
 <script defer src="/js/vendor/gsap.min.js"></script>
 <script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/vendor/SplitText.min.js"></script>
+<script defer src="/js/vendor/DrawSVGPlugin.min.js"></script>
+<script defer src="/js/vendor/MotionPathPlugin.min.js"></script>
+<script defer src="/js/vendor/TextPlugin.min.js"></script>
 <script defer src="/js/vendor/lenis.min.js"></script>
 <script defer src="/js/cinematic.js"></script>
+{{ else if eq .Section "catalogo" }}
+<script defer src="/js/vendor/gsap.min.js"></script>
+<script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/vendor/SplitText.min.js"></script>
+<script defer src="/js/vendor/Flip.min.js"></script>
+<script defer src="/js/site-motion.js"></script>
+{{ else if or (in (slice "msp" "ia-generativa" "migracao" "pagamento-boleto" "the-next-shift") .Type) (and (not .IsPage) (in (slice "cases" "blog") .Section)) }}
+<script defer src="/js/vendor/gsap.min.js"></script>
+<script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/vendor/SplitText.min.js"></script>
+{{ if in (slice "ia-generativa" "migracao") .Type }}
+<script defer src="/js/vendor/TextPlugin.min.js"></script>
+{{ end }}
+<script defer src="/js/site-motion.js"></script>
 {{ end }}
 </body>
 </html>
