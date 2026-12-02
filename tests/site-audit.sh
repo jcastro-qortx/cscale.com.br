@@ -182,6 +182,21 @@ assert_contains "$public_dir/ia-generativa/index.html" '/js/vendor/TextPlugin\.m
 assert_contains "$public_dir/migracao-vmware-aws/index.html" '/js/vendor/TextPlugin\.min\.js' "/migracao-vmware-aws/ sem TextPlugin.min.js"
 assert_not_contains "$public_dir/privacidade/index.html" '/js/vendor/gsap\.min\.js' "/privacidade/ não deve carregar GSAP"
 
+# Diagramas de arquitetura com logo oficial CoreScale embutido e sem refs externas
+for diag in ai-agent-architecture ai-extract-architecture ai-rag-architecture sec-assess-architecture war-express-architecture; do
+  svg_file="$public_dir/diagrams/$diag.svg"
+  drawio_file="$public_dir/diagrams/$diag.drawio"
+  assert_file "$svg_file"
+  assert_file "$drawio_file"
+  assert_contains "$svg_file" 'data:image/png;base64,' "SVG $diag sem logo/ícones em base64"
+  assert_not_contains "$svg_file" '>CORESCALE<' "SVG $diag ainda usa placeholder de texto CORESCALE"
+  assert_not_contains "$svg_file" '(href|xlink:href)="file://' "SVG $diag contém referência file://"
+  assert_contains "$drawio_file" 'corescale_logo_img_' "draw.io $diag sem badge com logo CoreScale"
+  assert_contains "$drawio_file" 'image=data:image/png,' "draw.io $diag sem imagem PNG embutida em base64"
+done
+assert_file "$public_dir/diagrams/corescale-catalog-architectures.drawio"
+assert_contains "$public_dir/diagrams/corescale-catalog-architectures.drawio" 'corescale_logo_img_' "draw.io consolidado sem logo CoreScale"
+
 echo "site-audit: OK"
 
 # Verificação da Landing Page The Next Shift (pós-evento privada)
