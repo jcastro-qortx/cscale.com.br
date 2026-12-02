@@ -92,3 +92,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
     .cine-chapter .cine-ctas{justify-content:flex-start}
   }
 }
+
+/* ---------- BADGE AWS: glint especular mascarado ao formato do PNG ----------
+   Sem JS a faixa de luz fica fora do badge (background-position 0%),
+   então o badge aparece normal. A varredura e o glow são animados em
+   cinematic.js somente com prefers-reduced-motion: no-preference. */
+.cred-badge-shine{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(112deg, rgba(255,153,0,0) 40%, rgba(255,153,0,0.16) 45%, rgba(255,214,140,0.42) 48.6%, rgba(255,250,235,0.85) 50%, rgba(255,214,140,0.42) 51.4%, rgba(255,153,0,0.16) 55%, rgba(255,153,0,0) 60%);
+  background-size:320% 100%;background-repeat:no-repeat;background-position:0% 0;
+  -webkit-mask-image:url(/corescale-badge.png);mask-image:url(/corescale-badge.png);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  mix-blend-mode:normal}
+@media (prefers-reduced-motion: reduce){.cred-badge-shine{display:none}}
