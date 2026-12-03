@@ -197,6 +197,16 @@ done
 assert_file "$public_dir/diagrams/corescale-catalog-architectures.drawio"
 assert_contains "$public_dir/diagrams/corescale-catalog-architectures.drawio" 'corescale_logo_img_' "draw.io consolidado sem logo CoreScale"
 
+# Página 404 real com marca, noindex e links de saída
+notfound="$public_dir/404.html"
+assert_file "$notfound"
+assert_contains "$notfound" '<meta name="robots" content="noindex, nofollow">' "404 sem noindex"
+assert_contains "$notfound" 'Página não encontrada' "404 sem título em português"
+assert_contains "$notfound" 'href="/catalogo/"' "404 sem link para o catálogo"
+assert_contains "$notfound" 'href="/#contato"' "404 sem link de contato"
+assert_contains "$notfound" 'id="rm-menu-btn"' "404 sem header de navegação"
+assert_not_contains "$home" '<meta name="robots"' "home marcada como noindex"
+
 echo "site-audit: OK"
 
 # Verificação da Landing Page The Next Shift (pós-evento privada)

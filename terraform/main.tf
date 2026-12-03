@@ -139,13 +139,30 @@ resource "aws_cloudfront_origin_access_control" "site" {
 resource "aws_cloudfront_function" "url_rewrite" {
   name    = "cscale-url-rewrite"
   runtime = "cloudfront-js-2.0"
-  comment = "Append index.html to directory paths for S3 OAC"
+  comment = "Block scanner paths and append index.html to directory paths for S3 OAC"
   publish = true
 
   code = <<-EOF
+    // Scanner probes (WordPress, PHP, secrets, VCS, backups) never exist on
+    // this static Hugo site: answer 404 at the edge without hitting S3.
+    var BLOCKED = /^\/(wp-|wordpress|xmlrpc|cgi-bin|server-status|server-info|phpmyadmin|pma(\/|$)|vendor\/|_ignition|actuator|telescope)|(^|\/)\.(env|git|svn|hg|aws|ssh|ht|ds_store|vscode|idea|docker)|phpunit|\.(php\d?|phtml|asp|aspx|jsp|cgi|pl|sql|bak|old|orig|swp|ini|log|env|yml|yaml|tar|tgz|gz|zip|rar|7z|pem|key)$/i;
+
     function handler(event) {
       var request = event.request;
       var uri = request.uri;
+
+      if (BLOCKED.test(uri)) {
+        return {
+          statusCode: 404,
+          statusDescription: 'Not Found',
+          headers: {
+            'content-type': { value: 'text/plain; charset=utf-8' },
+            'cache-control': { value: 'public, max-age=3600' },
+            'x-robots-tag': { value: 'noindex' }
+          },
+          body: { encoding: 'text', data: 'Not Found' }
+        };
+      }
 
       // If URI ends with '/' append index.html
       if (uri.endsWith('/')) {
@@ -199,10 +216,20 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # S3 behind OAC answers 403 for missing keys: serve the branded Hugo 404
+  # page with a real 404 status instead of a soft-200 home page.
   custom_error_response {
-    error_code         = 403
-    response_code      = 200
-    response_page_path = "/index.html"
+    error_code            = 403
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 60
+  }
+
+  custom_error_response {
+    error_code            = 404
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 60
   }
 
   restrictions {
