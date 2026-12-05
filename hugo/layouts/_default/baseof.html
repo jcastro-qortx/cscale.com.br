@@ -107,6 +107,11 @@ a{text-decoration:none;color:inherit}
 .cs-input-focus:focus{border-color:#6D2077 !important;box-shadow:0 0 0 3px rgba(109,32,119,0.14) !important}
 a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #FF9900;outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important}}
+.rm-nav .cs-nav-item{white-space:nowrap}
+a.rm-nav[href^="tel:"]{white-space:nowrap}
+@media (max-width:1480px){a.rm-nav[href^="tel:"]{display:none !important}}
+@media (max-width:1180px){.rm-nav .cs-nav-item{padding:8px 8px !important;font-size:13px !important}}
+@media (max-width:1090px){.rm-nav{display:none !important}#rm-menu-btn, #rm-burger{display:flex !important}}
 @media (max-width:1000px){
 .rm-nav{display:none !important}
 #rm-menu-btn, #rm-burger{display:flex !important}

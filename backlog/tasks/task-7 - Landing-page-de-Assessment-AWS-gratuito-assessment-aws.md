@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-04 15:21'
-updated_date: '2026-12-05 00:15'
+updated_date: '2026-12-05 00:44'
 labels:
   - frontend
   - marketing
@@ -41,4 +41,10 @@ Progress (claude): 9/10 tasks. /assessment-aws/ built (indexed, sitemap, canonic
 Share image: og-assessment-aws.jpg 1200x630, 80 KB, cropped from the creative's headline area (y 745-1312), legible at 600px. Original PNG stays at repo root, outside hugo/static, not in build. tests/site-audit.sh: OK. openspec tasks 10/10.
 
 Motion layer added on user request ("bem moderna"): page-only hugo/static/js/assessment-motion.js + page CSS; see design D7 and tasks 5.x. QA Playwright 1440/390/reduced motion: 0 page errors, no horizontal scroll, 0 text below 0.5 opacity, steps full opacity at end. site-audit OK.
+
+Published 2026-12-05: commit 6115e48 rebased on github/main (resolved site-audit conflict with TASK-6 404 block, kept both). GitHub Actions run success. Live: /assessment-aws/ 200, og image 200, sitemap entry, header CTA -> /assessment-aws/ on home. Creative PNG left untracked at repo root.
+
+Focused nav: Serviços dropdown and mobile service links hidden on /assessment-aws/ only (rd-header $showServices). Audit checks added; QA desktop + mobile menu OK, home keeps dropdown.
+
+Main menu link 'Assessment AWS' on all pages (desktop + mobile, active state); header fit fixes: nowrap items, compact <=1180px, phone hidden <=1480px, collapse <=1090px. QA 1920/1440/1091/1050/390 on home, catalogo, landing.
 <!-- SECTION:NOTES:END -->

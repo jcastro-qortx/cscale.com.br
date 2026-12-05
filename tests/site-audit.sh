@@ -221,6 +221,11 @@ assert_contains "$build_dir/public/sitemap.xml" 'https://corescale.com.br/assess
 assert_contains "$assessment" 'src="/js/assessment-motion\.js"' "assessment sem camada de movimento"
 assert_file "$build_dir/public/js/assessment-motion.js"
 assert_contains "$build_dir/public/js/assessment-motion.js" 'prefers-reduced-motion: no-preference' "assessment-motion sem guarda de movimento reduzido"
+assert_not_contains "$assessment" 'class="rm-hasmenu"' "assessment não deve exibir o menu Serviços"
+assert_not_contains "$assessment" 'href="/pagamento-boleto/" style="font-size:15px' "assessment não deve listar serviços no menu mobile"
+assert_contains "$home" 'class="rm-hasmenu"' "home perdeu o menu Serviços"
+assert_contains "$home" 'class="cs-nav-item" href="/assessment-aws/"' "menu principal sem link do assessment"
+assert_contains "$assessment" 'href="/assessment-aws/" aria-current="page"' "link do assessment sem estado ativo na landing"
 assert_contains "$home" 'href="/assessment-aws/"[^>]*>Diagnóstico gratuito' "CTA do header não aponta para o assessment"
 if sed -n '/id="topo"/,/<\/form>/p' "$assessment" | sed 's/<[^>]*>/ /g' | grep -Eiq '\bMAP\b|garant|cr[eé]dito|funding'; then
   fail "assessment contém claim proibido (MAP, garantia, crédito ou funding)"

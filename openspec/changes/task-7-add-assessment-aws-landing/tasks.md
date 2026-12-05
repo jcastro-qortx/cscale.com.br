@@ -27,3 +27,8 @@
 - [x] 5.1 Add page-only `assessment-motion.js` and load it from `baseof.html` for `.Type` `assessment-aws`; hero intro, flow SVG pulses, word reveals, scrubbed step line, pointer glow, card tilt, spotlights, magnetic CTA, scroll progress, FAQ fade; verify no page errors
 - [x] 5.2 Add page CSS (grid backdrop, drifting blobs, CTA shine, conic form border, FAQ marker, sticky out-of-scope box) with `prefers-reduced-motion: reduce` overrides; verify at 1440px, 390px and reduced motion: no horizontal scroll, no text left below 0.5 opacity, all steps at full opacity after scrolling
 - [x] 5.3 Extend `tests/site-audit.sh` to assert the motion script is linked, built and guarded by reduced motion; verify it passes
+
+## 6. Focused navigation
+
+- [x] 6.1 Hide the "Serviços" dropdown and the mobile service links in `rd-header.html` when `.Type` is `assessment-aws`; add audit checks (landing without menu, home keeps it); verify at 1440px and 390px with the mobile menu open
+- [x] 6.2 Add "Assessment AWS" to the main menu (desktop and mobile, active state on the landing); keep items on one line (nowrap, compact padding at 1180px, phone hidden below 1480px, collapse at 1090px); verify at 1920, 1440, 1091, 1050 and 390px on home, catalog and landing; add audit checks

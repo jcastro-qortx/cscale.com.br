@@ -100,3 +100,17 @@ The landing page SHALL use a page-specific motion layer (`/js/assessment-motion.
 #### Scenario: Touch device
 - **WHEN** the page is opened on a touch device
 - **THEN** no pointer-driven effect (glow, tilt, spotlight, magnetic CTA) runs and the page has no horizontal scroll
+
+### Requirement: Focused navigation
+The landing page SHALL render the shared header without the "Serviços" dropdown (desktop) and without the service links (mobile menu), so campaign visitors are not pulled to other offers. Other pages MUST keep the full menu.
+
+#### Scenario: Visitor opens the landing menu
+- **WHEN** a visitor views the header or opens the mobile menu on `/assessment-aws/`
+- **THEN** no "Serviços" entry or service page link is shown, while Home, Catálogo, Cases, Blog, Contato and the CTA remain
+
+### Requirement: Main menu link
+Every page that uses the shared header SHALL list "Assessment AWS" in the main desktop menu and "Assessment AWS gratuito" in the mobile menu, linking to `/assessment-aws/`, with `aria-current="page"` on the landing. Desktop menu items MUST stay on one line; the phone number hides below 1480px and the desktop menu collapses into the mobile menu at 1090px or less.
+
+#### Scenario: Visitor on a laptop screen
+- **WHEN** a visitor opens any page at 1091px to 1440px wide
+- **THEN** every menu item fits on one line and the "Diagnóstico gratuito" button stays inside the viewport
