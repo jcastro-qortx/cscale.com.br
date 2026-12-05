@@ -684,39 +684,62 @@
     initSharedSections();
   });
 
-  /* Badge AWS Advanced Tier: glint especular + glow laranja sutil.
-     Anima apenas background-position do brilho e filter da imagem, nunca
-     x/y do wrapper [data-cred-layer="badge"] (reservados ao parallax quickTo).
-     Toca na entrada do hero, repete a cada ~6s, reage a hover/focus do card
-     e pausa fora da viewport. */
+  /* Glint especular sincronizado: pílula "Parceiro Advanced Tier Services"
+     do hero e badge AWS Advanced Tier do card de Credenciais.
+     Anima apenas background-position/box-shadow dos overlays e filter da
+     imagem, nunca x/y do wrapper [data-cred-layer="badge"] (reservados ao
+     parallax quickTo). Sequência: pílula, depois badge; toca após a entrada
+     do hero, repete a cada ~6.7s, reage a hover/focus do card e pausa
+     quando o hero sai da viewport. */
   mm.add('(prefers-reduced-motion: no-preference)', function () {
+    var hero = document.querySelector('#topo');
     var credCard = document.querySelector('[data-cred-card]');
     var shine = credCard && credCard.querySelector('.cred-badge-shine');
     var badgeImg = credCard && credCard.querySelector('.cred-badge-img');
-    if (!shine || !badgeImg) { return; }
+    var pillShine = hero && hero.querySelector('.hero-credential-shine');
+    if (!hero || ((!shine || !badgeImg) && !pillShine)) { return; }
 
     var SWEEP = 1.1;
+    var PILL_SWEEP = 0.9;
+    var BADGE_AT = pillShine ? 0.5 : 0;
     var GLOW_REST = 'drop-shadow(0px 0px 0px rgba(255,153,0,0))';
-    var sweep = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 5.6, delay: desktopMQ.matches ? 1.05 : 0.5 });
-    sweep.fromTo(shine,
-      { backgroundPosition: '100% 0%' },
-      { backgroundPosition: '0% 0%', duration: SWEEP, ease: 'power2.inOut', immediateRender: false }
-    );
-    sweep.fromTo(badgeImg,
-      { filter: GLOW_REST },
-      { filter: 'drop-shadow(0px 0px 18px rgba(255,153,0,0.45))', duration: SWEEP * 0.5, ease: 'sine.out', yoyo: true, repeat: 1, immediateRender: false },
-      0
-    );
+    var sweep = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 5.1, delay: desktopMQ.matches ? 1.0 : 0.5 });
+    if (pillShine) {
+      sweep.fromTo(pillShine,
+        { backgroundPosition: '100% 0%' },
+        { backgroundPosition: '0% 0%', duration: PILL_SWEEP, ease: 'power2.inOut', immediateRender: false },
+        0
+      );
+      sweep.fromTo(pillShine,
+        { boxShadow: 'inset 0px 0px 0px 1px rgba(255,153,0,0)' },
+        { boxShadow: 'inset 0px 0px 0px 1px rgba(255,153,0,0.38)', duration: PILL_SWEEP * 0.5, ease: 'sine.out', yoyo: true, repeat: 1, immediateRender: false },
+        0
+      );
+    }
+    if (shine && badgeImg) {
+      sweep.fromTo(shine,
+        { backgroundPosition: '100% 0%' },
+        { backgroundPosition: '0% 0%', duration: SWEEP, ease: 'power2.inOut', immediateRender: false },
+        BADGE_AT
+      );
+      sweep.fromTo(badgeImg,
+        { filter: GLOW_REST },
+        { filter: 'drop-shadow(0px 0px 18px rgba(255,153,0,0.45))', duration: SWEEP * 0.5, ease: 'sine.out', yoyo: true, repeat: 1, immediateRender: false },
+        BADGE_AT
+      );
+    }
 
     function replay() {
       var t = sweep.time();
-      if (t <= 0.001 || t >= SWEEP - 0.001) { sweep.restart(false); }
+      if (t <= 0.001 || t >= sweep.duration() - 0.001) { sweep.restart(false); }
     }
-    credCard.addEventListener('pointerenter', replay);
-    credCard.addEventListener('focusin', replay);
+    if (credCard) {
+      credCard.addEventListener('pointerenter', replay);
+      credCard.addEventListener('focusin', replay);
+    }
 
     var visibility = ScrollTrigger.create({
-      trigger: credCard,
+      trigger: hero,
       start: 'top bottom',
       end: 'bottom top',
       onToggle: function (self) {
@@ -725,12 +748,15 @@
     });
 
     return function () {
-      credCard.removeEventListener('pointerenter', replay);
-      credCard.removeEventListener('focusin', replay);
+      if (credCard) {
+        credCard.removeEventListener('pointerenter', replay);
+        credCard.removeEventListener('focusin', replay);
+      }
       visibility.kill();
       sweep.kill();
-      gsap.set(shine, { clearProps: 'backgroundPosition' });
-      gsap.set(badgeImg, { clearProps: 'filter' });
+      if (shine) { gsap.set(shine, { clearProps: 'backgroundPosition' }); }
+      if (badgeImg) { gsap.set(badgeImg, { clearProps: 'filter' }); }
+      if (pillShine) { gsap.set(pillShine, { clearProps: 'backgroundPosition,boxShadow' }); }
     };
   });
 

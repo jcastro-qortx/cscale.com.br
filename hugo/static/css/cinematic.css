@@ -104,3 +104,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
   -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   mix-blend-mode:normal}
 @media (prefers-reduced-motion: reduce){.cred-badge-shine{display:none}}
+
+/* ---------- PÍLULA "Parceiro Advanced Tier Services": glint sincronizado ----------
+   Overlay absoluto (sem layout shift) recortado pelo border-radius da pílula.
+   Sem JS a faixa fica fora da pílula; com movimento reduzido o overlay some. */
+.hero-credential-shine{position:absolute;inset:-7px -14px;border-radius:999px;pointer-events:none;
+  background-image:linear-gradient(112deg, rgba(255,153,0,0) 40%, rgba(255,153,0,0.08) 45%, rgba(255,214,140,0.22) 48.6%, rgba(255,250,235,0.42) 50%, rgba(255,214,140,0.22) 51.4%, rgba(255,153,0,0.08) 55%, rgba(255,153,0,0) 60%);
+  background-size:320% 100%;background-repeat:no-repeat;background-position:0% 0;
+  mix-blend-mode:screen}
+@media (prefers-reduced-motion: reduce){.hero-credential-shine{display:none}}
