@@ -206,6 +206,26 @@ assert_contains "$notfound" 'href="/catalogo/"' "404 sem link para o catálogo"
 assert_contains "$notfound" 'href="/#contato"' "404 sem link de contato"
 assert_contains "$notfound" 'id="rm-menu-btn"' "404 sem header de navegação"
 assert_not_contains "$home" '<meta name="robots"' "home marcada como noindex"
+# Landing do Assessment AWS gratuito (spec assessment-landing)
+assessment="$build_dir/public/assessment-aws/index.html"
+assert_file "$assessment"
+assert_contains "$assessment" '<link rel="canonical" href="https://corescale.com.br/assessment-aws/">' "assessment sem URL canônica"
+assert_not_contains "$assessment" 'name="robots" content="noindex' "assessment não pode ser noindex"
+assert_contains "$assessment" '<meta property="og:image" content="https://corescale.com.br/media/og-assessment-aws\.jpg">' "assessment sem og:image da campanha"
+assert_contains "$assessment" '<meta name="twitter:image" content="https://corescale.com.br/media/og-assessment-aws\.jpg">' "assessment sem twitter:image da campanha"
+assert_max_size "$build_dir/public/media/og-assessment-aws.jpg" 300000
+assert_contains "$assessment" 'data-contact-form data-campaign="assessment-aws"' "assessment sem formulário da campanha"
+assert_contains "$assessment" 'id="asm-empresa"[^>]*required[^>]*autocomplete="organization"' "assessment sem campo empresa obrigatório"
+assert_contains "$assessment" 'href="https://bookings\.cloud\.microsoft/book/[^"]*" target="_blank" rel="noopener"' "assessment sem link do Bookings"
+assert_contains "$build_dir/public/sitemap.xml" 'https://corescale.com.br/assessment-aws/' "assessment fora do sitemap"
+assert_contains "$assessment" 'src="/js/assessment-motion\.js"' "assessment sem camada de movimento"
+assert_file "$build_dir/public/js/assessment-motion.js"
+assert_contains "$build_dir/public/js/assessment-motion.js" 'prefers-reduced-motion: no-preference' "assessment-motion sem guarda de movimento reduzido"
+assert_contains "$home" 'href="/assessment-aws/"[^>]*>Diagnóstico gratuito' "CTA do header não aponta para o assessment"
+if sed -n '/id="topo"/,/<\/form>/p' "$assessment" | sed 's/<[^>]*>/ /g' | grep -Eiq '\bMAP\b|garant|cr[eé]dito|funding'; then
+  fail "assessment contém claim proibido (MAP, garantia, crédito ou funding)"
+fi
+assert_contains "$repo_root/hugo/layouts/_default/baseof.html" 'if\(!r\.ok\)' "formulário não trata erro HTTP da API"
 
 echo "site-audit: OK"
 

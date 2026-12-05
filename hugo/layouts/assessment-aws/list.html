@@ -1,0 +1,262 @@
+{{ define "main" }}
+{{ partial "rd-header.html" . }}
+{{ $bookings := "https://bookings.cloud.microsoft/book/corescalecscalecombr1@cscale.com.br/?ismsaljsauthenabled" }}
+<style>
+  /* ---------- Assessment landing: modern motion layer (CSS) ---------- */
+  @property --asm-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .asm-progress { position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#FF9900,#FFB547); transform-origin:0 50%; transform:scaleX(0); z-index:9999; pointer-events:none; }
+  .asm-hero-grid { position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px); background-size:56px 56px; -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%); mask-image:radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%); }
+  .asm-hero-glow { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s ease; background:radial-gradient(520px circle at var(--gx,50%) var(--gy,40%), rgba(255,153,0,0.10), transparent 60%); }
+  .asm-hero:hover .asm-hero-glow { opacity:1; }
+  .asm-blob { animation:asm-drift 18s ease-in-out infinite alternate; will-change:transform; }
+  .asm-blob--b { animation-duration:22s; animation-direction:alternate-reverse; }
+  @keyframes asm-drift { 0% { transform:translate3d(0,0,0) scale(1); } 50% { transform:translate3d(-40px,30px,0) scale(1.08); } 100% { transform:translate3d(30px,-20px,0) scale(0.96); } }
+
+  .asm-flow-path { fill:none; stroke:rgba(255,153,0,0.35); stroke-width:1.5; stroke-dasharray:3 6; animation:asm-dash 1.4s linear infinite; }
+  @keyframes asm-dash { to { stroke-dashoffset:-18; } }
+  .asm-node-aws { animation:asm-pulse 2.6s ease-in-out infinite; transform-origin:center; transform-box:fill-box; }
+  @keyframes asm-pulse { 0%,100% { opacity:.35; transform:scale(1); } 50% { opacity:0; transform:scale(1.6); } }
+
+  .asm-card3d { transform-style:preserve-3d; will-change:transform; }
+
+  .asm-spot { position:relative; isolation:isolate; transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s ease, background-color .35s ease; }
+  .asm-spot::before { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,153,0,0.7), transparent 60%); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:0; transition:opacity .35s ease; pointer-events:none; z-index:1; }
+  .asm-spot::after { content:""; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(255,153,0,0.07), transparent 60%); opacity:0; transition:opacity .35s ease; pointer-events:none; z-index:-1; }
+  .asm-spot:hover { transform:translateY(-4px); }
+  .asm-spot:hover::before, .asm-spot:hover::after { opacity:1; }
+  .asm-spot--light::before { background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,153,0,0.85), transparent 60%); }
+  .asm-spot--light::after { background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(255,153,0,0.08), transparent 60%); }
+
+  .asm-steps { position:relative; }
+  .asm-steps-track { position:absolute; left:0; right:0; top:0; height:2px; background:rgba(255,255,255,0.1); }
+  .asm-steps-line { position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,#FF9900,#FFB547); transform-origin:0 50%; box-shadow:0 0 18px rgba(255,153,0,0.55); }
+  .asm-step-dot { position:absolute; top:-6px; left:0; width:12px; height:12px; border-radius:50%; background:#FF9900; box-shadow:0 0 0 4px rgba(255,153,0,0.18); }
+
+  .asm-shine { position:relative; overflow:hidden; isolation:isolate; }
+  .asm-shine::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent); transform:skewX(-18deg); animation:asm-shine 4.8s ease-in-out 1.6s infinite; pointer-events:none; }
+  @keyframes asm-shine { 0% { left:-60%; } 22%,100% { left:130%; } }
+
+  .asm-ring { position:relative; border-radius:26px; padding:2px; background:conic-gradient(from var(--asm-a), rgba(255,255,255,0.06) 0 62%, rgba(255,153,0,0.9) 78%, rgba(255,181,71,0.4) 86%, rgba(255,255,255,0.06) 94%); animation:asm-spin 6s linear infinite; box-shadow:0 40px 80px -40px rgba(0,0,0,0.6), 0 0 60px -20px rgba(255,153,0,0.25); }
+  @keyframes asm-spin { to { --asm-a:360deg; } }
+
+  .asm-faq summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .asm-faq summary::-webkit-details-marker { display:none; }
+  .asm-faq summary::after { content:"+"; flex:none; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(255,153,0,0.12); color:#FF9900; font-size:18px; font-weight:700; transition:transform .3s ease, background-color .3s ease; }
+  .asm-faq[open] summary::after { transform:rotate(45deg); background:rgba(255,153,0,0.22); }
+  .asm-faq { transition:border-color .3s ease, background-color .3s ease; }
+  .asm-faq:hover, .asm-faq[open] { border-color:rgba(255,153,0,0.35) !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .asm-blob, .asm-flow-path, .asm-node-aws, .asm-shine::after, .asm-ring { animation:none !important; }
+    .asm-spot, .asm-spot:hover { transform:none !important; transition:none; }
+    .asm-progress { display:none; }
+  }
+  @media (hover: none) { .asm-hero-glow { display:none; } }
+  @media (min-width: 901px) { [data-asm-sticky] { position:sticky; top:110px; } }
+</style>
+
+<div class="asm-progress" data-asm-progress aria-hidden="true"></div>
+
+<div style="font-family:'Manrope',system-ui,sans-serif; background:#1A2333; color:#E9EDF5; overflow-x:hidden; -webkit-font-smoothing:antialiased;">
+
+  <!-- ============ HERO ============ -->
+  <section id="topo" class="asm-hero" data-asm-hero style="position:relative; overflow:hidden; background:linear-gradient(180deg,#0A1322,#1A2333); border-bottom:1px solid rgba(255,255,255,0.07);">
+    <div class="asm-hero-grid" aria-hidden="true"></div>
+    <div class="asm-blob" aria-hidden="true" style="position:absolute; top:-180px; right:-120px; width:560px; height:560px; background:radial-gradient(circle, rgba(255,153,0,0.14), transparent 64%); pointer-events:none;"></div>
+    <div class="asm-blob asm-blob--b" aria-hidden="true" style="position:absolute; bottom:-200px; left:-140px; width:520px; height:520px; background:radial-gradient(circle, rgba(157,110,214,0.16), transparent 64%); pointer-events:none;"></div>
+    <div class="asm-hero-glow" aria-hidden="true"></div>
+    <div class="rm-hero rm-pad" style="position:relative; max-width:1220px; margin:0 auto; padding:clamp(56px,7vw,96px) 28px clamp(56px,7vw,92px); display:grid; grid-template-columns:1.15fr 0.85fr; gap:64px; align-items:center;">
+      <div>
+        <div data-asm-intro style="display:inline-flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:14px; line-height:1.3; color:rgba(233,237,245,0.72);">
+          <span style="font-weight:700; color:#F4F7FC;">Assessment de migração</span>
+          <span style="width:1px; height:18px; background:rgba(255,255,255,0.18);" aria-hidden="true"></span>
+          <span>Sem custo e sem compromisso</span>
+        </div>
+        <h1 data-split-hero style="margin:22px 0 0; font-size:clamp(36px,5vw,64px); line-height:1.04; letter-spacing:-0.04em; font-weight:800; color:#F4F7FC; text-wrap:balance;">Assessment AWS gratuito: <span style="color:#FF9900;">seu ambiente com dados reais.</span></h1>
+        <p data-asm-intro style="margin:24px 0 0; font-size:clamp(16px,1.4vw,19px); line-height:1.62; color:rgba(233,237,245,0.68); max-width:560px;">Antes de migrar, entenda o que você tem hoje. Coletamos dados reais do seu ambiente — datacenter, VMware ou outra nuvem — e entregamos custo comparado, arquitetura-alvo e um plano de migração para a AWS sem imprevistos.</p>
+        <div data-asm-intro style="margin-top:34px; display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="cs-btn-amber asm-shine" data-asm-magnetic href="#solicitar" style="display:inline-flex; align-items:center; gap:9px; background:#FF9900; color:#0A1322; font-weight:700; font-size:15px; padding:15px 26px; border-radius:12px;">Solicitar meu assessment<span aria-hidden="true" style="font-size:17px;">→</span></a>
+          <a class="cs-btn-ghost" href="{{ $bookings }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:9px; border:1px solid rgba(255,255,255,0.18); color:#fff; font-weight:600; font-size:15px; padding:15px 24px; border-radius:12px; background:rgba(255,255,255,0.03);">Agendar uma conversa</a>
+        </div>
+        <ul data-asm-intro style="margin:34px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:10px 22px; font-size:14px; color:rgba(233,237,245,0.62);">
+          <li style="display:flex; align-items:center; gap:8px;"><span aria-hidden="true" style="color:#FF9900;">✓</span>Coleta somente leitura</li>
+          <li style="display:flex; align-items:center; gap:8px;"><span aria-hidden="true" style="color:#FF9900;">✓</span>Nada muda no seu ambiente</li>
+          <li style="display:flex; align-items:center; gap:8px;"><span aria-hidden="true" style="color:#FF9900;">✓</span>Decisão baseada em dados</li>
+        </ul>
+      </div>
+      <div style="perspective:1200px;">
+        <div class="asm-card3d" data-asm-card style="position:relative; background:linear-gradient(165deg,#13223C,#0C1728); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:30px; box-shadow:0 46px 84px -36px rgba(0,0,0,0.62);">
+          <svg data-asm-flow viewBox="0 0 320 132" width="100%" role="img" aria-label="Ambientes de origem migrando para a AWS" style="display:block; margin:0 0 22px; overflow:visible;">
+            <g font-family="JetBrains Mono, monospace" font-size="9.5" fill="rgba(233,237,245,0.72)">
+              <rect x="0" y="8" width="92" height="26" rx="7" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+              <text x="46" y="24.5" text-anchor="middle">Datacenter</text>
+              <rect x="0" y="53" width="92" height="26" rx="7" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+              <text x="46" y="69.5" text-anchor="middle">Azure</text>
+              <rect x="0" y="98" width="92" height="26" rx="7" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+              <text x="46" y="114.5" text-anchor="middle">GCP · OCI</text>
+            </g>
+            <path class="asm-flow-path" data-asm-path d="M92 21 C 160 21, 180 76, 214 76"/>
+            <path class="asm-flow-path" data-asm-path d="M92 66 C 160 66, 180 76, 214 76"/>
+            <path class="asm-flow-path" data-asm-path d="M92 111 C 160 111, 180 76, 214 76"/>
+            <defs><path id="asm-cloud" d="M14 66 C 2 66 -3 52 4 44 C 0 32 12 22 24 26 C 28 10 52 4 64 16 C 74 8 92 14 90 30 C 100 32 104 44 100 52 C 98 61 92 66 84 66 Z"/></defs>
+            <g transform="translate(212 28)">
+              <use href="#asm-cloud" class="asm-node-aws" fill="none" stroke="#FF9900" stroke-width="1.5"/>
+              <use href="#asm-cloud" fill="rgba(255,153,0,0.1)" stroke="rgba(255,153,0,0.7)" stroke-width="1.4" stroke-linejoin="round"/>
+              <text x="52" y="52" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="16" fill="#FF9900">AWS</text>
+            </g>
+          </svg>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(233,237,245,0.5);">Ao final do assessment</div>
+          <ol data-asm-outcomes style="margin:18px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:14px;">
+            <li style="display:flex; gap:12px; align-items:flex-start;"><span style="flex:none; width:26px; height:26px; border-radius:8px; background:rgba(255,153,0,0.14); color:#FF9900; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;">1</span><span style="font-size:15px; line-height:1.45; color:#F4F7FC;">Inventário do ambiente atual com dados de uso reais</span></li>
+            <li style="display:flex; gap:12px; align-items:flex-start;"><span style="flex:none; width:26px; height:26px; border-radius:8px; background:rgba(255,153,0,0.14); color:#FF9900; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;">2</span><span style="font-size:15px; line-height:1.45; color:#F4F7FC;">Custo atual comparado com a estimativa na AWS</span></li>
+            <li style="display:flex; gap:12px; align-items:flex-start;"><span style="flex:none; width:26px; height:26px; border-radius:8px; background:rgba(255,153,0,0.14); color:#FF9900; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;">3</span><span style="font-size:15px; line-height:1.45; color:#F4F7FC;">Plano de migração em ondas, pronto para decisão</span></li>
+          </ol>
+          <div style="height:1px; background:rgba(255,255,255,0.1); margin:24px 0;"></div>
+          <div style="display:flex; align-items:center; gap:16px;">
+            <img src="/corescale-badge.png" alt="AWS Partner — Advanced Tier Services" width="72" height="72" style="width:72px; height:auto; display:block;" loading="lazy" decoding="async">
+            <div style="font-size:13.5px; line-height:1.5; color:rgba(233,237,245,0.62);">Conduzido por arquitetos certificados de um parceiro <strong style="color:#F4F7FC;">AWS Advanced Tier Services</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARA QUEM É ============ -->
+  <section id="para-quem" style="padding:clamp(64px,8vw,104px) 0; background:#1A2333;">
+    <div class="rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px;">
+      <div data-reveal style="max-width:720px;">
+        <h2 data-asm-words style="margin:0; font-size:clamp(28px,3.4vw,44px); line-height:1.08; letter-spacing:-0.035em; font-weight:800; color:#F4F7FC;">Para quem vai migrar para a AWS</h2>
+        <p style="margin:16px 0 0; font-size:17px; line-height:1.6; color:rgba(233,237,245,0.66);">O assessment é para empresas com workloads que ainda não rodam na AWS e que querem planejar a migração ou a modernização com base em dados, não em estimativas de planilha.</p>
+      </div>
+      <div class="rm-grid" data-batch-grid style="margin-top:40px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+        <div class="asm-spot" data-asm-spot style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px;"><div style="font-weight:700; font-size:17px; color:#F4F7FC;">Datacenter próprio e VMware</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.6);">Servidores físicos e virtualizados, renovação de hardware ou de licenças no horizonte.</p></div>
+        <div class="asm-spot" data-asm-spot style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px;"><div style="font-weight:700; font-size:17px; color:#F4F7FC;">Microsoft Azure</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.6);">Ambientes que querem consolidar na AWS com custo e risco conhecidos antes da decisão.</p></div>
+        <div class="asm-spot" data-asm-spot style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px;"><div style="font-weight:700; font-size:17px; color:#F4F7FC;">Google Cloud e OCI</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.6);">Workloads em outras nuvens, incluindo bancos de dados e cargas Oracle.</p></div>
+        <div class="asm-spot" data-asm-spot style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px;"><div style="font-weight:700; font-size:17px; color:#F4F7FC;">Ambientes híbridos</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.6);">Parte em datacenter, parte em nuvem: mapeamos dependências entre os dois lados.</p></div>
+      </div>
+      <p data-reveal style="margin:24px 0 0; font-size:14.5px; line-height:1.6; color:rgba(233,237,245,0.55);">Seus workloads já rodam na AWS? Este assessment é focado em migração. Para otimizar um ambiente AWS existente, <a href="/#contato" style="color:#FF9900; text-decoration:underline;">fale com o nosso time</a>.</p>
+    </div>
+  </section>
+
+  <!-- ============ COMO FUNCIONA ============ -->
+  <section id="como-funciona" style="padding:clamp(64px,8vw,104px) 0; background:#0B1524; border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06);">
+    <div class="rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px;">
+      <div data-reveal style="max-width:720px;">
+        <h2 data-asm-words style="margin:0; font-size:clamp(28px,3.4vw,44px); line-height:1.08; letter-spacing:-0.035em; font-weight:800; color:#F4F7FC;">Como funciona</h2>
+        <p style="margin:16px 0 0; font-size:17px; line-height:1.6; color:rgba(233,237,245,0.66);">Quatro etapas, do dado bruto à decisão. Você acompanha cada uma com o nosso time.</p>
+      </div>
+      <div class="asm-steps" data-asm-steps style="margin-top:40px;">
+        <div class="asm-steps-track" aria-hidden="true"></div>
+        <div class="asm-steps-line" data-asm-steps-line aria-hidden="true"></div>
+        <ol class="rm-g4" style="margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+          <li data-asm-step style="position:relative; padding:24px 4px 0;"><span class="asm-step-dot" aria-hidden="true"></span><div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.12em; color:#FF9900;">01</div><div style="margin-top:10px; font-weight:700; font-size:19px; color:#F4F7FC;">Coletar</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.62);">Coleta somente leitura de dados de uso do ambiente atual: CPU, memória, storage e rede ao longo do tempo.</p></li>
+          <li data-asm-step style="position:relative; padding:24px 4px 0;"><span class="asm-step-dot" aria-hidden="true"></span><div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.12em; color:#FF9900;">02</div><div style="margin-top:10px; font-weight:700; font-size:19px; color:#F4F7FC;">Analisar</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.62);">Utilização real, dependências entre sistemas, licenciamento e o que pode ser desligado, redimensionado ou modernizado.</p></li>
+          <li data-asm-step style="position:relative; padding:24px 4px 0;"><span class="asm-step-dot" aria-hidden="true"></span><div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.12em; color:#FF9900;">03</div><div style="margin-top:10px; font-weight:700; font-size:19px; color:#F4F7FC;">Desenhar e custear</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.62);">Arquitetura-alvo na AWS e estimativa de custo baseada nos seus dados, comparada com o custo atual.</p></li>
+          <li data-asm-step style="position:relative; padding:24px 4px 0;"><span class="asm-step-dot" aria-hidden="true"></span><div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.12em; color:#FF9900;">04</div><div style="margin-top:10px; font-weight:700; font-size:19px; color:#F4F7FC;">Decidir</div><p style="margin:10px 0 0; font-size:14.5px; line-height:1.55; color:rgba(233,237,245,0.62);">Business case e plano de migração em ondas, apresentados em uma reunião executiva.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENTREGÁVEIS E ESCOPO ============ -->
+  <section id="entregaveis" style="padding:clamp(64px,8vw,104px) 0; background:#F8F7F2; color:#0A1322;">
+    <div class="rm-split rm-pad" style="max-width:1220px; margin:0 auto; padding:0 28px; display:grid; grid-template-columns:1.2fr 0.8fr; gap:48px; align-items:start;">
+      <div>
+        <h2 data-reveal data-asm-words style="margin:0; font-size:clamp(28px,3.4vw,44px); line-height:1.08; letter-spacing:-0.035em; font-weight:800; color:#0A1322;">O que você recebe</h2>
+        <ul data-batch-grid style="margin:28px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:14px;">
+          <li class="asm-spot asm-spot--light" data-asm-spot style="background:#fff; border:1px solid #E6E3DA; border-radius:14px; padding:18px 20px;"><strong style="font-size:16px;">Inventário e mapa de dependências</strong><div style="margin-top:6px; font-size:14.5px; line-height:1.55; color:#4A5568;">Servidores, bancos de dados e aplicações, com o uso real coletado e as dependências entre eles.</div></li>
+          <li class="asm-spot asm-spot--light" data-asm-spot style="background:#fff; border:1px solid #E6E3DA; border-radius:14px; padding:18px 20px;"><strong style="font-size:16px;">Custo atual comparado com a AWS</strong><div style="margin-top:6px; font-size:14.5px; line-height:1.55; color:#4A5568;">Estimativa de custo na AWS calculada a partir dos seus dados, lado a lado com o custo atual.</div></li>
+          <li class="asm-spot asm-spot--light" data-asm-spot style="background:#fff; border:1px solid #E6E3DA; border-radius:14px; padding:18px 20px;"><strong style="font-size:16px;">Business case</strong><div style="margin-top:6px; font-size:14.5px; line-height:1.55; color:#4A5568;">Cenários de migração e modernização com premissas explícitas, para a decisão de negócio.</div></li>
+          <li class="asm-spot asm-spot--light" data-asm-spot style="background:#fff; border:1px solid #E6E3DA; border-radius:14px; padding:18px 20px;"><strong style="font-size:16px;">Arquitetura-alvo e plano em ondas</strong><div style="margin-top:6px; font-size:14.5px; line-height:1.55; color:#4A5568;">Desenho da arquitetura na AWS e sequência de migração por ondas, com riscos e dependências.</div></li>
+          <li class="asm-spot asm-spot--light" data-asm-spot style="background:#fff; border:1px solid #E6E3DA; border-radius:14px; padding:18px 20px;"><strong style="font-size:16px;">Apresentação executiva</strong><div style="margin-top:6px; font-size:14.5px; line-height:1.55; color:#4A5568;">Reunião de resultados com recomendações e próximos passos.</div></li>
+        </ul>
+        <p style="margin:18px 0 0; font-size:13px; line-height:1.55; color:#6B7280;">Custos e economias apresentados são estimativas baseadas nos dados coletados e nas premissas acordadas.</p>
+      </div>
+      <div data-reveal data-asm-sticky style="background:#0A1322; color:#E9EDF5; border-radius:20px; padding:30px;">
+        <h3 style="margin:0; font-size:20px; font-weight:800; color:#F4F7FC;">Fora do assessment gratuito</h3>
+        <ul style="margin:18px 0 0; padding:0 0 0 18px; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.5; color:rgba(233,237,245,0.72);">
+          <li>A execução da migração</li>
+          <li>Alterações no seu ambiente</li>
+          <li>Testes de invasão (pentest)</li>
+          <li>Auditorias formais de conformidade</li>
+        </ul>
+        <p style="margin:20px 0 0; font-size:14px; line-height:1.55; color:rgba(233,237,245,0.55);">Seguir com a migração é uma decisão separada, tomada depois de ver o plano.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="perguntas" style="padding:clamp(64px,8vw,104px) 0; background:#1A2333;">
+    <div class="rm-pad" style="max-width:860px; margin:0 auto; padding:0 28px;">
+      <h2 data-reveal data-asm-words style="margin:0; font-size:clamp(28px,3.4vw,44px); line-height:1.08; letter-spacing:-0.035em; font-weight:800; color:#F4F7FC;">Perguntas frequentes</h2>
+      <div data-batch-grid style="margin-top:28px; display:flex; flex-direction:column; gap:12px;">
+        <details class="asm-faq" style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px 22px;"><summary style="cursor:pointer; font-weight:700; font-size:16.5px; color:#F4F7FC;">É mesmo sem custo?</summary><p style="margin:12px 0 0; font-size:15px; line-height:1.6; color:rgba(233,237,245,0.68);">Sim. O assessment não tem custo para a sua empresa e não cria compromisso de contratar a migração. Na primeira conversa, confirmamos o escopo do seu ambiente.</p></details>
+        <details class="asm-faq" style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px 22px;"><summary style="cursor:pointer; font-weight:700; font-size:16.5px; color:#F4F7FC;">Que acesso vocês precisam?</summary><p style="margin:12px 0 0; font-size:15px; line-height:1.6; color:rgba(233,237,245,0.68);">Acesso somente leitura para coletar dados de uso. Nada é alterado no seu ambiente, e definimos junto com o seu time o que será coletado.</p></details>
+        <details class="asm-faq" style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px 22px;"><summary style="cursor:pointer; font-weight:700; font-size:16.5px; color:#F4F7FC;">Quanto tempo leva?</summary><p style="margin:12px 0 0; font-size:15px; line-height:1.6; color:rgba(233,237,245,0.68);">Depende do tamanho do ambiente e do período de coleta. O cronograma é combinado na primeira conversa, antes de qualquer coleta.</p></details>
+        <details class="asm-faq" style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px 22px;"><summary style="cursor:pointer; font-weight:700; font-size:16.5px; color:#F4F7FC;">Já estou na AWS. Serve para mim?</summary><p style="margin:12px 0 0; font-size:15px; line-height:1.6; color:rgba(233,237,245,0.68);">Este assessment é focado em ambientes que serão migrados para a AWS. Para otimizar custo e segurança de um ambiente AWS existente, <a href="/#contato" style="color:#FF9900; text-decoration:underline;">fale com o nosso time</a>.</p></details>
+        <details class="asm-faq" style="background:#212C40; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px 22px;"><summary style="cursor:pointer; font-weight:700; font-size:16.5px; color:#F4F7FC;">O que acontece depois?</summary><p style="margin:12px 0 0; font-size:15px; line-height:1.6; color:rgba(233,237,245,0.68);">Apresentamos o plano e as recomendações. Se fizer sentido seguir, propomos a migração com escopo e cronograma baseados no que foi levantado.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOLICITAR ============ -->
+  <section id="solicitar" style="position:relative; overflow:hidden; padding:clamp(64px,8vw,104px) 0; background:#0B1524; border-top:1px solid rgba(255,255,255,0.06);">
+    <div class="asm-blob" aria-hidden="true" style="position:absolute; bottom:-160px; right:-70px; width:420px; height:420px; background:radial-gradient(circle, rgba(255,153,0,0.14), transparent 64%); pointer-events:none;"></div>
+    <div class="rm-split rm-pad" style="position:relative; max-width:1180px; margin:0 auto; padding:0 28px; display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; align-items:center;">
+      <div data-reveal>
+        <h2 data-asm-words style="margin:0; font-size:clamp(30px,3.6vw,48px); line-height:1.06; letter-spacing:-0.035em; font-weight:800; color:#F4F7FC;">Solicite seu assessment</h2>
+        <p style="margin:18px 0 0; font-size:17px; line-height:1.6; color:rgba(233,237,245,0.66);">Preencha o formulário e nosso time entra em contato para entender o seu ambiente e combinar os próximos passos. Se preferir, agende direto um horário.</p>
+        <a class="cs-btn-ghost" href="{{ $bookings }}" target="_blank" rel="noopener" style="margin-top:26px; display:inline-flex; align-items:center; gap:9px; border:1px solid rgba(255,255,255,0.18); color:#fff; font-weight:600; font-size:15px; padding:14px 22px; border-radius:12px; background:rgba(255,255,255,0.03);">Agendar uma conversa<span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="asm-ring" data-reveal>
+      <form data-contact-form data-campaign="assessment-aws" style="background:#fff; border-radius:24px; padding:clamp(24px,3vw,40px); display:flex; flex-direction:column; gap:16px; color:#0A1322;">
+        <div class="rm-g2" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="asm-nome" style="font-size:13px; font-weight:600;">Nome</label>
+            <input class="cs-input-focus" id="asm-nome" name="nome" type="text" required autocomplete="name" placeholder="Seu nome completo" style="height:50px; padding:0 16px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none;">
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="asm-empresa" style="font-size:13px; font-weight:600;">Empresa</label>
+            <input class="cs-input-focus" id="asm-empresa" name="empresa" type="text" required autocomplete="organization" placeholder="Nome da empresa" style="height:50px; padding:0 16px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none;">
+          </div>
+        </div>
+        <div class="rm-g2" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="asm-email" style="font-size:13px; font-weight:600;">E-mail corporativo</label>
+            <input class="cs-input-focus" id="asm-email" name="email" type="email" required autocomplete="email" placeholder="voce@empresa.com.br" style="height:50px; padding:0 16px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none;">
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="asm-telefone" style="font-size:13px; font-weight:600;">Telefone</label>
+            <input class="cs-input-focus" id="asm-telefone" name="telefone" type="tel" required autocomplete="tel" placeholder="(11) 99999-9999" style="height:50px; padding:0 16px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none;">
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label for="asm-ambiente" style="font-size:13px; font-weight:600;">Onde está o ambiente hoje? <span style="font-weight:400; color:#8A93A4;">(opcional)</span></label>
+          <select class="cs-input-focus" id="asm-ambiente" name="ambiente" style="height:50px; padding:0 14px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none;">
+            <option value="">Selecione</option>
+            <option>Datacenter próprio / VMware</option>
+            <option>Microsoft Azure</option>
+            <option>Google Cloud</option>
+            <option>Oracle Cloud (OCI)</option>
+            <option>Híbrido / outro</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label for="asm-desafio" style="font-size:13px; font-weight:600;">Principal desafio <span style="font-weight:400; color:#8A93A4;">(opcional)</span></label>
+          <textarea class="cs-input-focus" id="asm-desafio" name="desafio" rows="3" maxlength="1500" placeholder="Ex.: renovação de hardware, fim de contrato de licenças, custo da nuvem atual" style="padding:12px 16px; border-radius:12px; border:1px solid #DDE1E8; background:#fff; font-family:inherit; font-size:15px; color:#0A1322; outline:none; resize:vertical;"></textarea>
+        </div>
+        <div style="display:none;" aria-hidden="true">
+          <label for="asm-website">Website</label>
+          <input id="asm-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div aria-live="polite" style="font-size:14px; font-weight:600; text-align:center; min-height:20px;"></div>
+        <button class="cs-btn-amber asm-shine" type="submit" style="height:52px; border:none; border-radius:12px; background:#FF9900; color:#0A1322; font-family:inherit; font-weight:700; font-size:16px; cursor:pointer;">Solicitar assessment gratuito</button>
+        <p style="margin:0; font-size:12.5px; line-height:1.5; color:#8A93A4; text-align:center;">Ao enviar, você concorda com a nossa <a href="/privacidade/" style="color:#0A1322; text-decoration:underline;">política de privacidade</a>.</p>
+      </form>
+      </div>
+    </div>
+  </section>
+
+</div>
+{{ partial "rd-footer.html" . }}
+{{ end }}

@@ -19,12 +19,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:title" content="{{ if .Title }}{{ .Title }}{{ else }}CoreScale{{ end }}">
 {{ with .Description }}<meta property="og:description" content="{{ . }}">{{ end }}
 <meta property="og:url" content="{{ .Permalink }}">
-<meta property="og:image" content="{{ "og-image.png" | absURL }}">
+<meta property="og:image" content="{{ .Params.og_image | default "og-image.png" | absURL }}">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ if .Title }}{{ .Title }}{{ else }}CoreScale{{ end }}">
 {{ with .Description }}<meta name="twitter:description" content="{{ . }}">{{ end }}
-<meta name="twitter:image" content="{{ "og-image.png" | absURL }}">
+<meta name="twitter:image" content="{{ .Params.og_image | default "og-image.png" | absURL }}">
 {{ if and .IsPage (eq .Section "blog") }}<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -197,12 +197,21 @@ document.addEventListener('DOMContentLoaded',function(){
       btn.textContent='Enviando...';
       btn.disabled=true;
       if(status){status.textContent='Enviando mensagem...';status.style.color='#B478E0';}
+      var payload={name:nome,email:email,phone:tel,website:g('website')};
+      var campaign=f.getAttribute('data-campaign');
+      if(campaign==='assessment-aws'){
+        payload.company=g('empresa');
+        payload.message='[Assessment AWS] Ambiente: '+(g('ambiente')||'não informado')+'.'+(g('desafio')?' Desafio: '+g('desafio'):'');
+      }
       fetch('https://98wsgzys1j.execute-api.us-east-1.amazonaws.com/contact',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name:nome,email:email,phone:tel,website:g('website')})
+        body:JSON.stringify(payload)
       }).then(function(r){
-        return r.json().catch(function(){return {};});
+        return r.json().catch(function(){return {};}).then(function(d){
+          if(!r.ok){var err=new Error((d&&d.error)||'HTTP '+r.status);err.apiMessage=d&&d.error;throw err;}
+          return d;
+        });
       }).then(function(d){
         btn.textContent='✓ Enviado com sucesso!';
         btn.style.background='#16a34a';
@@ -214,10 +223,10 @@ document.addEventListener('DOMContentLoaded',function(){
           btn.disabled=false;
           if(status){status.textContent='';}
         },5000);
-      }).catch(function(){
+      }).catch(function(err){
         btn.textContent='Erro — tente novamente';
         btn.style.background='#dc2626';
-        if(status){status.textContent='Ocorreu um erro ao enviar. Por favor, tente novamente ou fale pelo WhatsApp.';status.style.color='#dc2626';}
+        if(status){status.textContent=(err&&err.apiMessage?err.apiMessage+' ':'Ocorreu um erro ao enviar. ')+'Por favor, tente novamente ou fale pelo WhatsApp.';status.style.color='#dc2626';}
         setTimeout(function(){
           btn.textContent=origText;
           btn.style.background='';
@@ -243,6 +252,13 @@ document.addEventListener('DOMContentLoaded',function(){
 <script defer src="/js/vendor/SplitText.min.js"></script>
 <script defer src="/js/vendor/Flip.min.js"></script>
 <script defer src="/js/site-motion.js"></script>
+{{ else if eq .Type "assessment-aws" }}
+<script defer src="/js/vendor/gsap.min.js"></script>
+<script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/vendor/SplitText.min.js"></script>
+<script defer src="/js/vendor/MotionPathPlugin.min.js"></script>
+<script defer src="/js/site-motion.js"></script>
+<script defer src="/js/assessment-motion.js"></script>
 {{ else if or (in (slice "msp" "ia-generativa" "migracao" "pagamento-boleto" "the-next-shift") .Type) (and (not .IsPage) (in (slice "cases" "blog") .Section)) }}
 <script defer src="/js/vendor/gsap.min.js"></script>
 <script defer src="/js/vendor/ScrollTrigger.min.js"></script>
